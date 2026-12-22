@@ -103,18 +103,18 @@ function haritaKur() {
   if (harita) { harita.invalidateSize(); return; }
   harita = L.map("harita", { zoomControl: false, minZoom: 5, maxZoom: 16 }).setView([yer.lat, yer.lon], 8);
   harita.attributionControl.setPrefix(false);
-  const kara = L.geoJSON(KARA, { interactive: false, style: { color: "#9BA88C", weight: 1, fillColor: "#EDEAD9", fillOpacity: 1 } }).addTo(harita);   // internetsiz yedek
+  const kara = L.geoJSON(KARA, { interactive: false, pane: "tilePane", style: { color: "#9BA88C", weight: 1, fillColor: "#EDEAD9", fillOpacity: 1 } }).addTo(harita);   // internetsiz yedek
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(harita).once("tileload", () => { kara.remove(); });
   katRota = L.layerGroup().addTo(harita); katKayit = L.layerGroup().addTo(harita);
   igne = L.marker([yer.lat, yer.lon], { draggable: true, zIndexOffset: 1000, title: "Avlanma yeri", icon: L.divIcon({ className: "pim", iconSize: [36, 44], iconAnchor: [18, 43], html: '<svg viewBox="0 0 36 44"><path d="M18 42S33 27 33 16A15 15 0 0 0 3 16C3 27 18 42 18 42z"/><circle cx="18" cy="16" r="5" style="fill:#fff"/></svg>' }) }).addTo(harita);
-  igne.on("dragend", () => { const p = igne.getLatLng(); sec(p.lat, p.lng); }); harita.on("click", e => sec(e.latlng.lat, e.latlng.lng));
+  igne.on("dragend", () => { const p = igne.getLatLng(); sec(p.lat, p.lng); }); harita.on("zoomend", () => katRota.eachLayer(k => { if (k.options.meraBilinen === false) k.setRadius(harita.getZoom() < 9 ? 4 : 7); })); harita.on("click", e => sec(e.latlng.lat, e.latlng.lng));
 }
 async function sec(la, lo, ad) {
   lo = ((lo + 180) % 360 + 360) % 360 - 180;
   yer = { ad: ad || la.toFixed(3) + ", " + lo.toFixed(3), lat: +la.toFixed(4), lon: +lo.toFixed(4) }; const an = yer;
   yaz("yer", yer); if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad); if (igne) igne.setLatLng([la, lo]);
   cizHaritaAlt(); yukle(false);
-  if (!ad) try { const r = await al("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=13&accept-language=tr&lat=" + yer.lat + "&lon=" + yer.lon), a = r.address || {}, n = a.village || a.suburb || a.town || a.city_district || a.county || a.city || a.province || a.state;
+  if (!ad) try { const r = await al("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=13&accept-language=tr&lat=" + yer.lat + "&lon=" + yer.lon), a = r.address || {}, n = a.village || a.town || a.city_district || a.suburb || a.county || a.city || a.province || a.state;
     if (n && an === yer) { yer.ad = n + (karada(la, lo) ? "" : " açığı"); yaz("yer", yer); if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad); $("#yerAd").textContent = yer.ad; cizHaritaAlt(); } } catch (e) {}
 }
 function yerListe() { const l = oku("yerler", []); return l; }
@@ -133,26 +133,18 @@ function rotaCiz(rotalar) {
 }
 const aySecici = () => `<div class="cipler">${AYLAR.map((a, i) => `<button class="cip ${hAy === i + 1 ? "acik" : ""}" data-hay="${i + 1}">${a}</button>`).join("")}</div>`;
 // ---- meralar
-const KOR = 0.25, uzaklik = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(R * a.lat));   // km
+const uzaklik = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(R * a.lat));   // km
+const KIYITUR = { m: "mendirek", i: "iskele", b: "burun", t: "tas", w: "batik", k: "kumsal", c: "ciftlik" };
+const KIYILAR = KIYI.split("\n").map(s => { const [t, ad, la, lo] = s.split("|"), tip = KIYITUR[t]; return { ad: ad || MERATUR[tip][0], lat: +la, lon: +lo, tip, tur: MERATUR[tip][2], not: MERATUR[tip][3] }; });
 let meralar = [];
-const meraAnahtar = () => (Math.round(yer.lat * 10) / 10).toFixed(1) + "," + (Math.round(yer.lon * 10) / 10).toFixed(1);
-const meraKayit = () => (oku("mera", []).find(m => m.k === meraAnahtar() && Date.now() - m.at < 30 * 24 * SAAT) || {}).l;
 function meraListe() {
-  const bil = MERALAR.map(([ad, lat, lon, tur, not]) => ({ ad, lat, lon, tur, not, tip: "bilinen" })), osm = (meraKayit() || []).map(([tip, ad, lat, lon]) => ({ ad: ad || MERATUR[tip][0], lat, lon, tip, tur: MERATUR[tip][2], not: MERATUR[tip][3] }));
-  return [...bil, ...osm].filter(m => !turSec || m.tur.includes(turSec)).map(m => ({ ...m, km: uzaklik(yer, m) })).sort((a, b) => a.km - b.km);
-}
-function meraTip(t) { const s = t["seamark:type"]; return s === "wreck" || t.historic === "wreck" ? "batik" : s === "marine_farm" ? "ciftlik" : s === "rock" || s === "obstruction" || t.natural === "reef" || t.natural === "shoal" ? "tas" : t.natural === "cape" ? "burun" : t.natural === "beach" ? "kumsal" : t.man_made === "pier" ? "iskele" : t.man_made === "breakwater" || t.man_made === "groyne" ? "mendirek" : null; }
-async function meraBul() {
-  const S = $("#meraSonuc"), k = meraAnahtar(), [a, o] = k.split(",").map(Number), kutu = [a - KOR, o - KOR * 1.25, a + KOR, o + KOR * 1.25].map(v => v.toFixed(3)).join(","); S.innerHTML = "<p>Çevredeki mendirek, burun, taşlık ve batıklar aranıyor…</p>";
-  const q = `[out:json][timeout:25];(way["man_made"~"^(pier|breakwater|groyne)$"](${kutu});node["natural"="cape"](${kutu});nwr["natural"~"^(reef|shoal)$"](${kutu});nwr["natural"="beach"]["name"](${kutu});nwr["seamark:type"~"^(wreck|rock|obstruction|marine_farm)$"](${kutu});nwr["historic"="wreck"](${kutu}););out tags center 500;`;
-  try { const r = await al("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q)); if (r.remark && !(r.elements || []).length) throw new Error("dolu");
-    const l = (r.elements || []).map(e => { const t = e.tags || {}, tip = meraTip(t), c = e.center || e; return tip && Number.isFinite(c.lat) ? [tip, t["name:tr"] || t.name || t["seamark:name"] || "", +c.lat.toFixed(4), +c.lon.toFixed(4)] : null; }).filter(Boolean);
-    yaz("mera", [{ k, at: Date.now(), l }, ...oku("mera", []).filter(m => m.k !== k)].slice(0, 4)); if (sekme === "harita" && kip === "mera") cizHaritaAlt(); bildir(l.length ? l.length + " yer bulundu" : "Bu çevrede işaretli yer yok");
-  } catch (e) { if ($("#meraSonuc")) $("#meraSonuc").innerHTML = "<p>Şu an alınamadı, harita servisi yoğun olabilir. Biraz sonra yeniden dene.</p>"; }
+  const bil = MERALAR.map(([ad, lat, lon, tur, not]) => ({ ad, lat, lon, tur, not, tip: "bilinen" }));
+  return [...bil, ...KIYILAR].filter(m => !turSec || m.tur.includes(turSec)).map(m => ({ ...m, km: uzaklik(yer, m) })).sort((a, b) => a.km - b.km);
 }
 function meraCiz() {
   katRota.clearLayers(); meralar = meraListe();
-  meralar.forEach((m, i) => L.circleMarker([m.lat, m.lon], { radius: m.tip === "bilinen" ? 10 : 7, color: "#fff", weight: 2, fillColor: MERATUR[m.tip][1], fillOpacity: 1 }).addTo(katRota).bindPopup(`<b>${esc(m.ad)}</b><br>${esc(MERATUR[m.tip][0])}<br>${esc(m.tur.slice(0, 6).join(", "))}${m.not ? "<br>" + esc(m.not) : ""}<br><button data-mera="${i}" style="min-height:44px;color:#B4481C;font-weight:600">Avlanma yerim yap</button>`));
+  const cizici = meraCiz.c || (meraCiz.c = L.canvas({ padding: .3, tolerance: 8 }));
+  for (let i = meralar.length - 1; i >= 0; i--) { const m = meralar[i], b = m.tip === "bilinen"; L.circleMarker([m.lat, m.lon], { renderer: cizici, radius: b ? 10 : harita.getZoom() < 9 ? 4 : 7, meraBilinen: b, color: "#fff", weight: b ? 2 : 1.5, fillColor: MERATUR[m.tip][1], fillOpacity: 1 }).addTo(katRota).bindPopup(`<b>${esc(m.ad)}</b><br>${m.ad === MERATUR[m.tip][0] ? "" : esc(MERATUR[m.tip][0]) + "<br>"}${esc(m.tur.slice(0, 6).join(", "))}${m.not ? "<br>" + esc(m.not) : ""}<br><button data-mera="${i}" style="min-height:44px;color:#B4481C;font-weight:600">Avlanma yerim yap</button>`); }
 }
 function derinlikKat() {
   if (!katDerin) { const w = "https://ows.emodnet-bathymetry.eu/wms", o = { format: "image/png", transparent: true, attribution: "Derinlik: EMODnet" }; katDerin = L.layerGroup([L.tileLayer.wms(w, { ...o, layers: "emodnet:mean_multicolour", opacity: .55 }), L.tileLayer.wms(w, { ...o, layers: "emodnet:contours" })]); }
@@ -167,9 +159,9 @@ const rotaUyar = r => { if (!turSec) return true; const a = turSec.toLocaleLower
 function cizHaritaAlt() {
   if (!harita) return; const E = $("#haritaAlt"); katKayit.clearLayers();
   const ust = `<p class="soluk" style="margin-top:10px">Haritaya dokunduğun yer avlanma yerin olur: <b>${esc(yer.ad)}</b><span id="derinYaz"></span></p>`; setTimeout(derinlikSor, 0);
-  if (kip === "mera") { meraCiz(); const var1 = meraKayit(), yakin = meralar.filter(m => m.km < 60).slice(0, 15), tipler = [...new Set(meralar.map(m => m.tip))];
-    E.innerHTML = ust + (var1 ? "" : '<button class="dugme genis" data-is="meraBul">Çevremdeki meraları bul</button>') + `<div id="meraSonuc"></div><h2>${turSec ? esc(turSec) + " için meralar" : "Yakındaki meralar"}</h2>` + (yakin.length ? yakin.map(m => `<button class="satir" data-meragit="${meralar.indexOf(m)}"><b>${esc(m.ad)}</b><small>${m.ad === MERATUR[m.tip][0] ? "" : esc(MERATUR[m.tip][0]) + ", "}${sayi(m.km, m.km < 10 ? 1 : 0)} km. ${esc(m.tur.slice(0, 5).join(", "))}</small></button>`).join("") : `<p>${turSec ? "Bu balık için yakında işaretli yer yok." : "Yakında işaretli yer yok."}${var1 ? " Haritada başka bir kıyıya dokun." : " Yukarıdaki düğmeyle çevreni tara."}</p>`)
-      + `<div class="renkAcik">${tipler.map(t => `<span><i style="background:${MERATUR[t][1]}"></i>${MERATUR[t][0]}</span>`).join("")}</div>` + (var1 ? '<button class="dugme ikinci" data-is="meraBul">Yeniden tara</button>' : "") + '<p class="soluk" style="margin-top:12px">İzmir noktaları bir haber listesinden, diğerleri OpenStreetMap\'teki mendirek, burun, taşlık ve batıklardan. Balıklar o tür yerde beklenenlerdir, garanti değildir. Liman, marina, askerî ve koruma alanlarında levhalara uy. Derinlik kabadır, seyir için kullanma.</p>'; }
+  if (kip === "mera") { meraCiz(); const yakin = meralar.filter(m => m.km < 60).slice(0, 20), tipler = [...new Set(meralar.map(m => m.tip))];
+    E.innerHTML = ust + `<h2>${turSec ? esc(turSec) + " için meralar" : "Yakındaki meralar"}</h2>` + (yakin.length ? yakin.map(m => `<button class="satir" data-meragit="${meralar.indexOf(m)}"><b>${esc(m.ad)}</b><small>${m.ad === MERATUR[m.tip][0] ? "" : esc(MERATUR[m.tip][0]) + ", "}${sayi(m.km, m.km < 10 ? 1 : 0)} km. ${esc(m.tur.slice(0, 5).join(", "))}</small></button>`).join("") : `<p>${turSec ? "Bu balık için 60 km içinde işaretli yer yok." : "60 km içinde işaretli yer yok."} Haritada başka bir kıyıya dokun.</p>`)
+      + `<div class="renkAcik">${tipler.map(t => `<span><i style="background:${MERATUR[t][1]}"></i>${MERATUR[t][0]}</span>`).join("")}</div><p class="soluk">İzmir'in bilinen meraları bir haber listesinden, diğer ${KIYILAR.length} nokta OpenStreetMap'teki mendirek, iskele, burun, kumsal, taşlık ve batıklardan. Balıklar o tür yerde beklenenlerdir, garanti değildir. Liman, marina, askerî ve koruma alanlarında levhalara uy. Derinlik kabadır, seyir için kullanma.</p>`; }
   else if (kip === "rota") { const tum = ROTALAR.filter(rotaUyar), r = tum.filter(k => k.ay.includes(hAy)); rotaCiz(r);
     E.innerHTML = ust + aySecici() + (r.length ? r.map((k, i) => `<div class="renkli"><i style="background:${k.renk}"></i><div><h3>${esc(k.tur)}</h3>${esc(k.yon)}. ${esc(k.bilgi)}<br><button data-git="${ROTALAR.indexOf(k)}" style="min-height:44px;color:var(--vurgu);font-weight:600">Haritada göster</button><div class="soluk">Kaynak: ${esc(k.kaynak)}</div></div></div>`).join("") : `<p>${turSec && !tum.length ? esc(turSec) + " için kaynaklarda göç yolu yok; daha çok yerleşik ya da verisi az bir tür." : AYUZUN[hAy - 1][0].toLocaleUpperCase("tr") + AYUZUN[hAy - 1].slice(1) + " ayı için belirgin bir geçiş yok." + (tum.length && turSec ? " Geçiş ayları: " + [...new Set(tum.flatMap(k => k.ay))].sort((a, b) => a - b).map(a => AYLAR[a - 1]).join(", ") + "." : "")}</p>`) + `<p class="soluk" style="margin-top:12px">Çizgiler bilimsel yayınlardaki genel geçiş yönüdür, sürünün o anki yeri değildir. Canlı sürü takibi yapan açık bir sistem yok. Büyük balıkçı teknelerinin son günlerde nerede çalıştığını <a href="https://globalfishingwatch.org/map">Global Fishing Watch haritasında</a> görebilirsin.</p>`; const c = E.querySelector(".cipler"), v = c.querySelector(".acik"); c.scrollLeft = v.offsetLeft - c.clientWidth / 2 + v.clientWidth / 2; }
   else if (kip === "kayit") { katRota.clearLayers();
@@ -264,7 +256,7 @@ window.guncelVar = (ad, not) => { $("#guncelYazi").textContent = "Yeni sürüm "
 window.bildir = bildir;
 window.geri = () => { if (sekme !== "hava") { ac("hava"); return true; } return false; };   // Android geri tuşu
 const ISLER = {
-  yenile: () => yukle(true), guncelle: () => { N.guncelle(); bildir("Güncelleme kuruluyor"); }, guncelBak: () => { bildir("Denetleniyor"); N.guncelBak(true); }, kayitAra, bolgeTur, meraBul, cantaSil: () => { yaz("canta", {}); cizRehber(); },
+  yenile: () => yukle(true), guncelle: () => { N.guncelle(); bildir("Güncelleme kuruluyor"); }, guncelBak: () => { bildir("Denetleniyor"); N.guncelBak(true); }, kayitAra, bolgeTur, cantaSil: () => { yaz("canta", {}); cizRehber(); },
   yerEkle: () => { const ad = $("#yerIsim").value.trim(); if (!ad) return bildir("Bir isim yaz"); const l = yerListe().filter(y => y.lat !== yer.lat || y.lon !== yer.lon); l.unshift({ ad, lat: yer.lat, lon: yer.lon }); yer = { ...yer, ad }; yaz("yer", yer); if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad); $("#yerAd").textContent = ad; bildir(yaz("yerler", l) ? "Kaydedildi" : "Kaydedilemedi"); cizHaritaAlt(); },
   avKaydet: () => { const l = defter(), r = { at: Date.now(), tur: $("#dTur").value, adet: Math.max(1, parseInt($("#dAdet").value) || 1), boy: parseFloat($("#dBoy").value) || null, yem: $("#dYem").value.trim(), not: $("#dNot").value.trim(), yer: yer.ad, hava: anlik() }; l.unshift(r); if (!yaz("defter", l)) return bildir("Kaydedilemedi"); cizDefter(); bildir("Av kaydedildi"); },
   yedekVer: () => paylas(JSON.stringify({ uygulama: "balik-havasi", defter: defter(), yerler: yerListe() })),

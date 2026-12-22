@@ -1,6 +1,6 @@
 {
- "kod": 4,
- "ad": "1.3",
- "sha256": "7871f960af7a4f313cedb8393d1e08bb00b163f18e79750eaf808aff13887574",
- "not": "Haritada meralar ve balık seçimi, derinlik, paylaşılabilir web sayfası."
+ "kod": 5,
+ "ad": "1.4",
+ "sha256": "c4ad1006988a78f7d57f7073a32ceafbada7b9d40ce560849e1fa2437c072bcd",
+ "not": "Türkiye kıyısındaki meralar artık uygulamanın içinde, internetsiz de görünür."
 }
