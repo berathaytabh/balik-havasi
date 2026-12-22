@@ -1,6 +1,6 @@
 {
- "kod": 10,
- "ad": "2.1",
- "sha256": "c90c8bcec52cea585d0cf1a577f143da723a34f4bc3125abd4d45c049242991b",
- "not": "Haritada dokunduğun yerin derinliği artık iğnenin üstünde yazıyor."
+ "kod": 11,
+ "ad": "2.2",
+ "sha256": "7d3b982463bd54d7a6ce8cef4aa115477bcea52ee734632223bd7b03c994b0ef",
+ "not": "İlk açılışta konumuna en yakın noktalardan seçersin. Haritada Bana yakın düğmesi var."
 }

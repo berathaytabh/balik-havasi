@@ -8,8 +8,9 @@ const SAAT = 3600000, sayi = (v, n = 0) => v == null || isNaN(v) ? "–" : v.toF
 const RUZGAR = ["Yıldız", "Poyraz", "Gündoğusu", "Keşişleme", "Kıble", "Lodos", "Günbatısı", "Karayel"], ruzgarAd = d => d == null ? "–" : RUZGAR[Math.round(d / 45) % 8];
 const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], AYUZUN = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"];
 const DENIZ = { K: "Karadeniz", M: "Marmara", E: "Ege", A: "Akdeniz" };
+// Yalnızca iç başlangıç değeri; kullanıcı yerini seçmeden gösterilmez
 const ILK = { ad: HIZLI[0][0], lat: HIZLI[0][1], lon: HIZLI[0][2] };
-let yer = oku("yer", ILK), hava = null, yukleniyor = false, hataVar = false;
+let secili = !!oku("yer", null), yer = oku("yer", ILK), hava = null, yukleniyor = false, hataVar = false;
 if (yer.ad === "İzmir" && yer.lat === 38.42 && yer.lon === 26.95) yer = ILK;   // eski sürümün açılış yeri
 let dilim = "Europe/Istanbul", sekme = "hava";
 const bicim = o => new Intl.DateTimeFormat("tr-TR", { timeZone: dilim, ...o });
@@ -50,6 +51,7 @@ const HAVA_URL = y => "https://api.open-meteo.com/v1/forecast?latitude=" + y.lat
 const DENIZ_URL = y => "https://marine-api.open-meteo.com/v1/marine?latitude=" + y.lat.toFixed(3) + "&longitude=" + y.lon.toFixed(3) + "&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&past_days=1&forecast_days=7&timezone=auto&timeformat=unixtime";
 const kelime = c => c == null ? "–" : c === 0 ? "Açık" : c <= 2 ? "Parçalı bulutlu" : c === 3 ? "Kapalı" : c <= 48 ? "Sis" : c <= 57 ? "Çisenti" : c <= 67 ? "Yağmur" : c <= 77 ? "Kar" : c <= 82 ? "Sağanak" : c <= 86 ? "Kar sağanağı" : "Gök gürültülü";
 async function yukle(zorla) {
+  if (!secili) return;
   if (yukleniyor) return;
   const an = yer, eski = oku("hava", null); hava = eski && eski.lat === an.lat && eski.lon === an.lon ? eski : null;
   if (hava) dilim = hava.h.timezone || dilim;
@@ -127,6 +129,7 @@ function haritaKur() {
   igne.on("dragend", () => { const p = igne.getLatLng(); sec(p.lat, p.lng); }); harita.on("zoomend", () => katRota.eachLayer(k => { if (k.options.meraBilinen === false) k.setRadius(harita.getZoom() < 9 ? 4 : 7); })); harita.on("click", e => sec(e.latlng.lat, e.latlng.lng));
 }
 async function sec(la, lo, ad) {
+  secili = true;
   lo = ((lo + 180) % 360 + 360) % 360 - 180;
   yer = { ad: ad || la.toFixed(3) + ", " + lo.toFixed(3), lat: +la.toFixed(4), lon: +lo.toFixed(4) }; const an = yer;
   yaz("yer", yer); if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad); if (igne) igne.setLatLng([la, lo]);
@@ -136,7 +139,7 @@ async function sec(la, lo, ad) {
 }
 function yerListe() { const l = oku("yerler", []); return l; }
 function cizHaritaCip() {
-  $("#hizli").innerHTML = HIZLI.map(([ad], i) => `<button class="cip ${yer.ad === ad ? "acik" : ""}" data-hizli="${i}">${ad}</button>`).join("");
+  cizHaritaCip.h = hizliYer(); $("#hizli").innerHTML = '<button class="cip" data-is="basAc">Bana yakın</button>' + cizHaritaCip.h.map(([ad], i) => `<button class="cip ${yer.ad === ad ? "acik" : ""}" data-hizli="${i}">${esc(ad)}</button>`).join("");
   $("#haritaCip").innerHTML = [["mera", "Meralar"], ["kuytu", "Kuytu kıyılar"], ["rota", "Göç yolları"], ["kayit", "Tür kayıtları"], ["yerler", "Yerlerim"]].map(([k, a]) => `<button class="cip ${kip === k ? "acik" : ""}" data-kip="${k}">${a}</button>`).join("");
   $("#turSec").innerHTML = `<option value="">Tüm balıklar</option>` + TURLER.filter(t => t.sinir !== "yasak" && t.sinir !== "yeme").map(t => `<option ${t.ad === turSec ? "selected" : ""}>${esc(t.ad)}</option>`).join("");
 }
@@ -236,7 +239,7 @@ function turListe(l, ay) {
 function cizRehber() {
   const c = oku("canta", {}), m = l => l.map(([a, b, d]) => `<div class="madde"><b>${esc(a)}</b>${d ? `<span class="soluk">${esc(b)}</span><br>${esc(d)}` : esc(b)}</div>`).join("");
   $("#s-rehber").innerHTML = `<h2>Rehber</h2>
-  <details open><summary>Nasıl kullanılır</summary><div>${m([["1. Hava", "Renkli işarete bak: kırmızıysa çıkma. \"Bugün ne yapayım?\" sana saat, yer, balık ve yem önerir."], ["2. Harita", "Denizde bir yere dokun; iğne oraya gider, üstünde derinliği yazar. Üstteki listeden balığını seç, noktalar ona göre süzülür."], ["3. Balıklar", "Balığa dokun; yemini, takımını ve yasal boyunu gör. Yeşil \"Mevsimi\" yazısı bu ay uygun demek."], ["4. Kuytu kıyı", "Harita, Kuytu kıyılar: yeşil noktalar rüzgâr ve dalga almayan yerler. Şimdi, akşam ya da sabah için bak."], ["5. Balığa çıkıyorum", "Hava sayfasındaki düğmeye bas. Dönüş saatin ve yerin yakınına gider. Dönünce Döndüm'e bas."], ["6. Alabilir miyim?", "Balıklar sayfasının üstünde balığı seç, boyunu yaz."], ["7. Defter", "Tuttuğunu kaydet. Beş kayıttan sonra senin için hangi rüzgâr, saat ve yemin iyi olduğunu söyler."]])}<button class="dugme genis" style="margin-top:12px" data-is="turBasla">Adım adım göster</button></div></details>
+  <details open><summary>Nasıl kullanılır</summary><div>${m([["1. Hava", "Renkli işarete bak: kırmızıysa çıkma. \"Bugün ne yapayım?\" sana saat, yer, balık ve yem önerir."], ["2. Harita", "\"Bana yakın\" düğmesi en yakın noktaları listeler. Ya da denizde bir yere dokun; iğne oraya gider, üstünde derinliği yazar. Üstteki listeden balığını seç, noktalar ona göre süzülür."], ["3. Balıklar", "Balığa dokun; yemini, takımını ve yasal boyunu gör. Yeşil \"Mevsimi\" yazısı bu ay uygun demek."], ["4. Kuytu kıyı", "Harita, Kuytu kıyılar: yeşil noktalar rüzgâr ve dalga almayan yerler. Şimdi, akşam ya da sabah için bak."], ["5. Balığa çıkıyorum", "Hava sayfasındaki düğmeye bas. Dönüş saatin ve yerin yakınına gider. Dönünce Döndüm'e bas."], ["6. Alabilir miyim?", "Balıklar sayfasının üstünde balığı seç, boyunu yaz."], ["7. Defter", "Tuttuğunu kaydet. Beş kayıttan sonra senin için hangi rüzgâr, saat ve yemin iyi olduğunu söyler."]])}<button class="dugme genis" style="margin-top:12px" data-is="turBasla">Adım adım göster</button></div></details>
   <details><summary>Çanta kontrolü (${CANTA.filter(k => c[k]).length} / ${CANTA.length})</summary><div>${CANTA.map(k => `<label class="isaret"><input type="checkbox" data-canta="${esc(k)}" ${c[k] ? "checked" : ""}>${esc(k)}</label>`).join("")}<button class="dugme ikinci" style="margin-top:12px" data-is="cantaSil">İşaretleri temizle</button></div></details>
   <details id="yemler"><summary>Yemler: hazırlama ve saklama</summary><div>${m(YEMLER)}</div></details>
   <details><summary>Takımlar: nasıl bağlanır</summary><div>${m(TAKIMLAR)}</div></details>
@@ -354,6 +357,21 @@ function cikisBasla(yol) {
 const konumAl = f => { if (!navigator.geolocation) return bildir("Konum bu telefonda yok"); bildir("Konum aranıyor"); navigator.geolocation.getCurrentPosition(p => f({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }, Math.round(p.coords.accuracy)), () => bildir("Konum alınamadı. İzni ve GPS'i kontrol et."), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); };
 window.smsSonuc = ok => { const s = $("#cSms"); if (s) { yaz("yakin", { ...oku("yakin", {}), tel: $("#cTel").value.trim(), sms: ok }); const v = $("#cSaat").value; cizCikis(); $("#cSaat").value = v; cGunYaz(); } if (!ok) bildir("SMS izni verilmedi. WhatsApp'la haber vermen yeterli."); };
 
+// ---- başlangıç: konuma en yakın noktalardan seçme
+const SEHIR = [["İstanbul", 41.01, 28.97], ["Tekirdağ", 40.97, 27.51], ["Çanakkale", 40.15, 26.4], ["Balıkesir, Ayvalık", 39.31, 26.69], ["Bursa, Mudanya", 40.38, 28.88], ["Kocaeli", 40.76, 29.92], ["İzmir", 38.42, 27.13], ["Aydın, Kuşadası", 37.86, 27.25], ["Muğla, Bodrum", 37.03, 27.43], ["Muğla, Fethiye", 36.62, 29.11], ["Antalya", 36.88, 30.7], ["Mersin", 36.79, 34.63], ["Adana, Karataş", 36.57, 35.38], ["Hatay, İskenderun", 36.59, 36.17], ["Zonguldak", 41.45, 31.79], ["Sinop", 42.02, 35.15], ["Samsun", 41.29, 36.34], ["Ordu", 40.98, 37.88], ["Trabzon", 41.0, 39.73], ["Rize", 41.02, 40.52]];
+function yakinNokta(k, kac) {   // adı olan, kıyıdan gidilebilen en yakın noktalar
+  const gor = new Set(); return [...MERALAR.map(([ad, lat, lon]) => ({ ad, lat, lon, alt: "Bilinen mera" })), ...KIYILAR.filter(m => ["mendirek", "iskele", "burun", "kumsal"].includes(m.tip) && m.ad !== MERATUR[m.tip][0] && !/^(plaj|halk plajı|iskele|burun|kumsal|.{1,3})$/i.test(m.ad)).map(m => ({ ad: m.ad, lat: m.lat, lon: m.lon, alt: MERATUR[m.tip][0] }))]
+    .map(m => ({ ...m, km: uzaklik(k, m) })).sort((a, b) => a.km - b.km).filter(m => !gor.has(m.ad) && gor.add(m.ad)).slice(0, kac);
+}
+const hizliYer = () => HIZLI.some(([, lat, lon]) => uzaklik(yer, { lat, lon }) < 45) ? HIZLI : yakinNokta(yer, 7).map(m => [m.ad, m.lat, m.lon]);
+let basNokta = [];
+function basAc() { $("#basla").hidden = false; $("#basKapat").hidden = !secili; $("#basIc").innerHTML = `<h1>Nerede balık tutacaksın?</h1><p>Konumunu bulalım, sana en yakın noktaları gösterelim. Konumun yalnızca hava, harita ve yer adı için kullanılır.</p><button class="dugme genis" data-is="basKonum">Konumumu bul</button><h2>Konum vermeden seç</h2><div class="sehirler">${SEHIR.map(([ad], i) => `<button class="cip" data-sehir="${i}">${ad}</button>`).join("")}</div>`; $("#basla").scrollTop = 0; }
+function basListe(k, baslik, tam) {
+  $("#bildirim").classList.remove("var");
+  basNokta = yakinNokta(k, 8); if (tam && basNokta[0].km < 30) basNokta.push({ ad: "", alt: "Tam bulunduğum yer", lat: k.lat, lon: k.lon, km: 0 });
+  $("#basIc").innerHTML = `<h1>${baslik}</h1><p>${basNokta[0].km > 40 ? "Yakınında deniz kıyısı yok. En yakın kıyılar bunlar." : "Birini seç. Sonra istediğin zaman değiştirebilirsin."}</p>${basNokta.map((m, i) => `<button class="oneriSatir" data-basla="${i}"><div><b>${esc(m.ad || m.alt)}</b><small>${m.ad ? esc(m.alt) + ", " + sayi(m.km, m.km < 10 ? 1 : 0) + " km" : "Havayı bulunduğun noktaya göre gösterir"}</small></div></button>`).join("")}<button class="dugme ikinci genis" style="margin-top:16px" data-is="basAc">Geri</button>`; $("#basla").scrollTop = 0;
+}
+
 // ---- gezinme ve olaylar
 function ac(s) {
   sekme = s; document.querySelectorAll("nav button").forEach(b => { const bu = b.dataset.s === (s === "cikis" ? "hava" : s); b.classList.toggle("acik", bu); b.setAttribute("aria-current", bu ? "page" : "false"); });
@@ -373,8 +391,9 @@ function turGoster(n) {
 }
 window.guncelVar = (ad, not) => { $("#guncelYazi").textContent = "Yeni sürüm " + ad + " hazır." + (not ? " " + not : ""); $("#guncel").hidden = false; };
 window.bildir = bildir;
-window.geri = () => { if (turNo >= 0) { turGoster(turNo > 0 ? turNo - 1 : TUR.length); return true; } if (sekme !== "hava") { ac("hava"); return true; } return false; };   // Android geri tuşu
+window.geri = () => { if (!$("#basla").hidden) { if (!secili) return false; $("#basla").hidden = true; return true; } if (turNo >= 0) { turGoster(turNo > 0 ? turNo - 1 : TUR.length); return true; } if (sekme !== "hava") { ac("hava"); return true; } return false; };   // Android geri tuşu
 const ISLER = {
+  basAc, basKapat: () => { $("#basla").hidden = true; }, basKonum: () => konumAl(k => basListe(k, "Sana en yakın noktalar", true)),
   kuytuGit: () => { kip = "kuytu"; ac("harita"); if (harita.getZoom() > 11) harita.setZoom(11); },
   cikisBasla: () => cikisBasla("wa"), cikisBaslaSms: () => cikisBasla("sms"),
   dondum: () => { yaz("cikis", null); if (N && N.cikisBitir) N.cikisBitir(); ac("hava"); bildir("Hoş geldin. Yakınına da haber ver."); gonder("Döndüm, iyiyim."); },
@@ -392,12 +411,12 @@ const ISLER = {
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button,a"); if (!b) return; const d = b.dataset;
-  if (d.s) ac(d.s); else if (d.is) ISLER[d.is](); else if (d.kip) { kip = d.kip; cizHaritaCip(); cizHaritaAlt(); } else if (d.kzaman) { kZaman = +d.kzaman; cizHaritaAlt(); } else if (d.hay) { hAy = +d.hay; cizHaritaAlt(); }
+  if (d.s) ac(d.s); else if (d.is) ISLER[d.is](); else if (d.kip) { kip = d.kip; cizHaritaCip(); cizHaritaAlt(); } else if (d.sehir) { const [ad, lat, lon] = SEHIR[+d.sehir]; basListe({ lat, lon }, ad + " kıyıları"); } else if (d.basla) { const m = basNokta[+d.basla]; $("#basla").hidden = true; if (harita) harita.setView([m.lat, m.lon], 12); sec(m.lat, m.lon, m.ad || undefined); ac(oku("turTamam", 0) ? sekme : "hava"); } else if (d.kzaman) { kZaman = +d.kzaman; cizHaritaAlt(); } else if (d.hay) { hAy = +d.hay; cizHaritaAlt(); }
   else if (d.git) { const r = ROTALAR[+d.git]; harita.fitBounds(L.latLngBounds(r.yol ? r.yol.flat() : r.nokta.map(n => [n[1], n[2]])), { padding: [24, 24] }); $("main").scrollTo({ top: 0, behavior: "smooth" }); }
   else if (d.meragit) { const m = meralar[+d.meragit]; harita.setView([m.lat, m.lon], 13); katRota.eachLayer(k => { if (k.getLatLng && k.getPopup() && k.getLatLng().lat === m.lat && k.getLatLng().lng === m.lon) k.openPopup(); }); $("main").scrollTo({ top: 0, behavior: "smooth" }); }
   else if (d.mera) { const m = meralar[+d.mera]; harita.closePopup(); sec(m.lat, m.lon, m.ad); bildir(m.ad + " seçildi"); }
   else if (d.oneriyer) { const [a, o] = d.oneriyer.split(",").map(Number); turSec = ""; kip = "mera"; ac("harita"); const k = meralar.findIndex(m => m.lat === a && m.lon === o); harita.setView([a, o], 14); katRota.eachLayer(x => { if (k >= 0 && x.getLatLng && x.getPopup() && x.getLatLng().lat === a && x.getLatLng().lng === o) x.openPopup(); }); }
-  else if (d.hizli) { const [ad, a, o] = HIZLI[+d.hizli]; harita.setView([a, o], 13); sec(a, o, ad); bildir(ad + " seçildi"); }
+  else if (d.hizli) { const [ad, a, o] = cizHaritaCip.h[+d.hizli]; harita.setView([a, o], 13); sec(a, o, ad); bildir(ad + " seçildi"); }
   else if (d.ara) { const k = yerAra.l[+d.ara]; $("#araSonuc").innerHTML = ""; $("#araMetin").value = ""; harita.setView([k.latitude, k.longitude], 11); sec(k.latitude, k.longitude, k.name); }
   else if (d.yer) { const y = yerListe()[+d.yer]; harita.setView([y.lat, y.lon], 11); sec(y.lat, y.lon, y.ad); bildir(y.ad + " seçildi"); }
   else if (d.yersil) { const l = yerListe(), y = l[+d.yersil]; if (b.dataset.emin) { l.splice(+d.yersil, 1); yaz("yerler", l); cizHaritaAlt(); } else { b.dataset.emin = 1; b.textContent = "Emin misin?"; } }
@@ -416,11 +435,11 @@ $("#paylas").onclick = () => { const m = havaMetni(); m ? paylas(m) : bildir("Ö
 $("#derinlik").onclick = () => { derinAcik = !derinAcik; derinlikKat(); };
 $("#konumum").onclick = () => { if (!navigator.geolocation) return bildir("Konum bu telefonda yok"); bildir("Konum aranıyor"); navigator.geolocation.getCurrentPosition(p => { harita.setView([p.coords.latitude, p.coords.longitude], 12); sec(p.coords.latitude, p.coords.longitude); }, () => bildir("Konum alınamadı. İzni ve GPS'i kontrol et."), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (sekme === "hava") yukle(false); if (sekme === "cikis" && oku("cikis", null)) cizCikis(); });
-if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad);
+if (secili) { if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad); } else basAc();
 ac("hava");
 if (N && N.guncelBak) N.guncelBak(false);
 $("#apk").hidden = !!N || !/Android/i.test(navigator.userAgent) || oku("apkKapali", false);
 $("#apkKapat").onclick = () => { yaz("apkKapali", true); $("#apk").hidden = true; };
 $("#apkIndir").onclick = () => bildir("İnince dosyaya dokun, sorulursa kuruluma izin ver");
-if (!oku("turTamam", 0)) { let d = 0; const z = setInterval(() => { if ($("#oneri") || ++d > 20) { clearInterval(z); if (turNo < 0 && sekme === "hava") turGoster(0); } }, 400); }
+if (!oku("turTamam", 0)) { let d = 0; const z = setInterval(() => { if ($("#basla").hidden && ($("#oneri") || ++d > 20)) { clearInterval(z); if (turNo < 0 && sekme === "hava") turGoster(0); } }, 400); }
 if (!N && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

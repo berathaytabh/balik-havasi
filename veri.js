@@ -163,7 +163,7 @@ const TUR = [
   ["hava", "#oneri", "Bugün ne yapayım?", "Uygulama saati, balığı, yemi ve yakındaki merayı senin için seçer. Satıra dokununca ayrıntısı açılır."],
   ["hava", "#cikisAc", "Balığa çıkarken", "Bu düğmeye bas, dönüş saatini seç. Yakınına yerin gider; vaktinde \"Döndüm\" demeyi unutma."],
   ["hava", "#hafta", "Hangi gün çıkılır", "Haftanın her günü için uygun, dikkat ya da çıkma yazar."],
-  ["harita", "#hizli", "Yerini seç", "Aliağa ve çevresi tek dokunuşta. Başka yer için haritada istediğin kıyıya dokun."],
+  ["harita", "#hizli", "Yerini seç", "Bana yakın'a basınca en yakın noktalar çıkar. Haritada denize dokunursan derinliğini de yazar."],
   ["harita", "#turKutu", "Balığını seç", "Listeden bir balık seç; harita yalnızca o balığın aranacağı yerleri gösterir."],
   ["harita", "#haritaCip", "Haritada ne görünsün", "Kuytu kıyılar'a bas: rüzgâr almayan yerler yeşil görünür. Meralar, göç yolları ve kendi yerlerin de burada."],
   ["balik", "#karar", "Alabilir miyim?", "Tuttuğun balığı seç, boyunu yaz. Alabilir misin, bırakman mı gerekir hemen söyler."],

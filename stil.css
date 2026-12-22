@@ -75,3 +75,5 @@ a{color:var(--vurgu)}
 .acil{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--kotu);color:#fff;min-height:56px;font-size:18px}
 @media (prefers-color-scheme:dark){.acil{color:#0B2C40}}
 .derinEt{padding:5px 11px;border:0;border-radius:14px;background:#0B2C40;color:#fff;font-size:15px;box-shadow:0 1px 5px #0006}.derinEt b{font-size:17px}.derinEt::before{border-top-color:#0B2C40!important}
+#basla{position:fixed;inset:0;z-index:2500;background:var(--zemin);overflow-y:auto;padding:28px 16px 32px}#basla[hidden]{display:none}#basIc{max-width:520px;margin:0 auto}#basIc h1{font-size:28px;line-height:1.2;margin:0 48px 10px 0}#basIc .dugme.genis{min-height:56px;font-size:18px;margin-top:8px}#basKapat{position:absolute;top:16px;right:8px}#basKapat[hidden]{display:none}.sehirler{display:flex;flex-wrap:wrap;gap:8px}.sehirler .cip{min-height:44px}
+#bildirim{z-index:2600}
