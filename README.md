@@ -1,6 +1,12 @@
 # Balık Havası
 
-Balıkçılar için hava ve av rehberi: basınç, yağış, rüzgâr, dalga, su sıcaklığı, ay, meralar, göç yolları, 42 balık türü, yemleri, yasal boyları ve av defteri.
+Balıkçılar için hava, güvenlik ve av rehberi. Üyelik, reklam ve ücret yok.
+
+- **Bugün ne yapayım?** Saat, yer, balık ve yem önerisi; haftanın hangi günü çıkılır
+- **Kuytu kıyılar:** rüzgâra ve dalgaya göre korunaklı yerler haritada yeşil
+- **Balığa çıkıyorum:** dönüş saatin ve yerin yakınına gider, dönmezsen telefon çalar (Android'de SMS de atabilir)
+- **Alabilir miyim?** Balığı ve boyunu gir, yasal mı öğren
+- 42 tür, yemleri, meralar, göç yolları ve sana göre öğrenen av defteri
 
 ## [⬇ Android: APK'yı indir](https://berathaytabh.github.io/balik-havasi/BalikHavasi.apk)
 

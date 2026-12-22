@@ -11,7 +11,7 @@ const DENIZ = { K: "Karadeniz", M: "Marmara", E: "Ege", A: "Akdeniz" };
 const ILK = { ad: HIZLI[0][0], lat: HIZLI[0][1], lon: HIZLI[0][2] };
 let yer = oku("yer", ILK), hava = null, yukleniyor = false, hataVar = false;
 if (yer.ad === "İzmir" && yer.lat === 38.42 && yer.lon === 26.95) yer = ILK;   // eski sürümün açılış yeri
-let dilim = "Europe/Istanbul";
+let dilim = "Europe/Istanbul", sekme = "hava";
 const bicim = o => new Intl.DateTimeFormat("tr-TR", { timeZone: dilim, ...o });
 const saatYaz = t => t == null ? "–" : bicim({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t), gunYaz = t => bicim({ weekday: "long", day: "numeric", month: "long" }).format(t);
 const bildir = m => { const b = $("#bildirim"); b.textContent = m; b.classList.add("var"); clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove("var"), 3500); };
@@ -78,11 +78,11 @@ function guvenlik(l) {   // önümüzdeki 12 saatin en kötüsü. Eşikler küç
 function oneri(l, i, g) {
   const G = hava.h.daily, n = Date.now(), b = Math.max(0, G.time.findLastIndex(t => t * 1000 <= n)), aday = [[G.sunrise[b], "Bugün şafakta"], [G.sunset[b], "Bugün akşamüstü"], [G.sunrise[b + 1], "Yarın şafakta"]].find(([t]) => t && t * 1000 + SAAT > n);
   const z = aday ? aday[0] * 1000 : null, o = z && l.reduce((a, x) => Math.abs(x.t - z) < Math.abs(a.t - z) ? x : a, l[i]), ay = new Date(n).getMonth() + 1, dz = denizi(yer.lat, yer.lon);
-  const uygun = t => t && t.ay.includes(ay) && t.deniz.includes(dz) && !t.tehlike && !bugunYasak(t) && t.yem[0] !== "—", yakin = [...MERALAR.map(([ad, lat, lon, tur]) => ({ ad, lat, lon, tur })), ...KIYILAR.filter(k => k.tip !== "batik" && k.tip !== "tas" && k.tip !== "ciftlik")].map(m => ({ ...m, km: uzaklik(yer, m) })).filter(m => m.km < 40);
-  const puan = m => m.tur.filter(a => uygun(TURLER.find(t => t.ad === a))).length * 3 - m.km - (MERALAR.some(k => k[0] === m.ad) ? 0 : 6), yerler = yakin.filter(m => !/Tekneyle/.test((MERALAR.find(k => k[0] === m.ad) || [])[4] || "")).sort((a, b) => puan(b) - puan(a)), m = yerler[0];
+  const uygun = t => t && t.ay.includes(ay) && t.deniz.includes(dz) && !t.tehlike && !bugunYasak(t) && t.yem[0] !== "—", zs = z ? l.filter(x => Math.abs(x.t - z) <= 2 * SAAT) : [], yakin = [...MERALAR.map(([ad, lat, lon, tur], i) => ({ ad, lat, lon, tur, no: KIYILAR.length + i })), ...KIYILAR.filter(k => k.tip !== "batik" && k.tip !== "tas" && k.tip !== "ciftlik")].map(m => ({ ...m, km: uzaklik(yer, m) })).filter(m => m.km < 40).map(m => ({ ...m, k: kuytuluk(m.no, zs) }));
+  const puan = m => (m.k ? [0, -2, -14][m.k.s] : 0) + m.tur.filter(a => uygun(TURLER.find(t => t.ad === a))).length * 3 - m.km - (MERALAR.some(k => k[0] === m.ad) ? 0 : 6), yerler = yakin.filter(m => !/Tekneyle/.test((MERALAR.find(k => k[0] === m.ad) || [])[4] || "")).sort((a, b) => puan(b) - puan(a)), m = yerler[0];
   const tur = [...new Set([...(m ? m.tur : []), ...TURLER.map(t => t.ad)])].map(a => TURLER.find(t => t.ad === a)).filter(uygun).slice(0, 3), yem = [...new Set(tur.map(t => t.yem[0]).concat(tur.map(t => t.yem[1])).filter(Boolean))].slice(0, 3);
   const S = (is, a, v, alt) => `<button class="oneriSatir" ${is}><span>${a}</span><div><b>${v}</b>${alt ? `<small>${alt}</small>` : ""}</div></button>`;
-  return `<div id="oneri"><h2>Bugün ne yapayım?</h2>${g[0] === "kotu" ? '<p class="kotu" style="font-weight:600">Hava sert. Aşağıdakiler hava düzelince işine yarar.</p>' : ""}${z ? S('data-is="saatGit"', "Ne zaman", aday[1] + ", " + saatYaz(z - SAAT) + "–" + saatYaz(z + SAAT), o ? `${ruzgarAd(o.yon)} ${sayi(o.w)} km/sa, ${o.olas != null ? "yağış %" + o.olas : sayi(o.yag, 1) + " mm yağış"}` : "") : ""}${m ? S(`data-oneriyer="${m.lat},${m.lon}"`, "Nereye", esc(m.ad), sayi(m.km, m.km < 10 ? 1 : 0) + " km uzakta, haritada gör") : S('data-s="harita"', "Nereye", "Haritadan seç", "Yakında işaretli yer yok")}${tur.length ? S(`data-tur="${esc(tur[0].ad)}"`, "Ne tutulur", tur.map(t => esc(t.ad)).join(", "), "Mevsimi olanlar") + S('data-is="yemGit"', "Hangi yem", yem.map(esc).join(", "), "Nasıl takılır, öğren") : ""}</div>`;
+  return `<div id="oneri"><h2>Bugün ne yapayım?</h2>${g[0] === "kotu" ? '<p class="kotu" style="font-weight:600">Hava sert. Aşağıdakiler hava düzelince işine yarar.</p>' : ""}${z ? S('data-is="saatGit"', "Ne zaman", aday[1] + ", " + saatYaz(z - SAAT) + "–" + saatYaz(z + SAAT), o ? `${ruzgarAd(o.yon)} ${sayi(o.w)} km/sa, ${o.olas != null ? "yağış %" + o.olas : sayi(o.yag, 1) + " mm yağış"}` : "") : ""}${m ? S(`data-oneriyer="${m.lat},${m.lon}"`, "Nereye", esc(m.ad), sayi(m.km, m.km < 10 ? 1 : 0) + " km uzakta" + (m.k ? ", " + ["rüzgâra kuytu", "az dalgalı", "dalga alıyor, dikkat"][m.k.s] : ", haritada gör")) : S('data-s="harita"', "Nereye", "Haritadan seç", "Yakında işaretli yer yok")}${tur.length ? S(`data-tur="${esc(tur[0].ad)}"`, "Ne tutulur", tur.map(t => esc(t.ad)).join(", "), "Mevsimi olanlar") + S('data-is="yemGit"', "Hangi yem", yem.map(esc).join(", "), "Nasıl takılır, öğren") : ""}${S('data-is="kuytuGit"', "Kuytu kıyı", "Haritada göster", "Rüzgâr almayan yerler yeşil")}</div>`;
 }
 const BALIK = '<svg class="balik" viewBox="0 0 100 56" style="stroke:none" role="img" aria-label="Balık"><path fill="#F0965A" d="M66 28L94 7Q99 5 97 11Q91 28 97 45Q99 51 94 49ZM30 14Q42-1 60 5Q58 12 62 18Z"/><path fill="#FFC79A" d="M2 29C14 12 28 7 42 7C58 7 70 17 78 28C70 40 58 50 42 50C28 50 14 45 2 29Z"/><path fill="#F0965A" d="M40 30Q54 28 58 36Q48 43 40 38Z"/><circle cx="20" cy="24" r="3.2" fill="#0B2C40"/></svg>';
 function egri(l, i) {
@@ -90,6 +90,7 @@ function egri(l, i) {
   return `<svg class="egri" viewBox="0 0 350 96" preserveAspectRatio="none" role="img" aria-label="Basınç eğrisi, ${sayi(Math.min(...ps))} ile ${sayi(Math.max(...ps))} hPa arası"><path d="M${X(n)} 4V92" stroke="#ffffff55" stroke-width="1"/><path d="${yol(0, n + 1)}" stroke="#FFC79A" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="${yol(n, s.length)}" stroke="#C9DEEA" stroke-width="2.5" stroke-dasharray="1 6" vector-effect="non-scaling-stroke"/></svg><div class="eksen"><span>${saatYaz(s[0].t)}</span><span>şimdi ${sayi(s[n].p)}, sonra en az ${sayi(Math.min(...ps.slice(n)))} en çok ${sayi(Math.max(...ps.slice(n)))}</span><span>+${s.length - 1 - n} sa</span></div>`;
 }
 function cizHava() {
+  if (sekme === "harita" && kip === "kuytu" && harita) cizHaritaAlt();
   $("#yerAd").textContent = yer.ad; const E = $("#s-hava");
   $("#yerAlt").textContent = DENIZ[denizi(yer.lat, yer.lon)] + (hava ? " · " + (Date.now() - hava.at < 9e5 ? "güncel" : Math.max(1, Math.round((Date.now() - hava.at) / 6e4)) < 90 ? Math.round((Date.now() - hava.at) / 6e4) + " dk önce" : Math.round((Date.now() - hava.at) / SAAT) + " saat önce") : "");
   if (!hava) { E.innerHTML = `<div class="kahraman"><div class="ust"><div><b class="p" style="font-size:28px">${hataVar ? "Veri alınamadı" : "Hava yükleniyor"}</b><span class="yon">${hataVar ? "İnternet bağlantını kontrol et." : "Basınç, rüzgâr, dalga"}</span></div>${BALIK}</div></div>${hataVar ? '<p style="margin-top:16px"><button class="dugme genis" data-is="yenile">Yeniden dene</button></p>' : ""}`; return; }
@@ -102,7 +103,9 @@ function cizHava() {
   const a1 = t => t == null ? "" : saatYaz(t - SAAT) + "–" + saatYaz(t + SAAT), a2 = t => t == null ? "" : saatYaz(t - SAAT / 2) + "–" + saatYaz(t + SAAT / 2);
   E.innerHTML = `<div class="kahraman"><div class="ust"><div><b class="p">${sayi(x.p)} <i>hPa</i></b><span class="yon">${f ? (f > 0 ? "Yükseliyor" : "Düşüyor") + ", 3 saatte " + (f > 0 ? "+" : "−") + Math.abs(f) : "Basınç sabit"}</span></div>${BALIK}</div>${egri(l, i)}</div>
   <div class="uyari ${g[0]}"><i></i><div><b>${g[1]}</b>${g[2]}</div></div>
+  ${cikisKart()}
   ${oneri(l, i, g)}
+  ${haftaCiz(l, bugun)}
   <h2 id="suan">Şu an, ${kelime(x.kod).toLocaleLowerCase("tr")}</h2><div class="degerler">${D("Yağış, 6 sa", ol != null ? "%" + ol : sayi(s6.reduce((a, k) => a + k.yag, 0), 1) + " mm", ol >= 50)}${D("Rüzgâr", sayi(x.w) + " km/sa", x.w >= 30)}${D("Yön", ruzgarAd(x.yon))}${D("Hamle", sayi(x.hamle) + " km/sa", x.hamle >= 45)}${x.dalga != null ? D("Dalga", sayi(x.dalga, 1) + " m", x.dalga >= 1) : ""}${x.per != null ? D("Dalga arası", sayi(x.per, 0) + " sn") : ""}${x.su != null ? D("Deniz suyu", sayi(x.su) + "°C") : ""}${x.akinti != null ? D("Akıntı", sayi(x.akinti, 1) + " km/sa") : ""}${D("Hava", sayi(x.c) + "°C")}${D("Bulut", "%" + sayi(x.bulut))}${D("Gün doğumu", saatYaz(dog))}${D("Gün batımı", saatYaz(bat))}</div>
   ${x.dalga == null ? '<p class="soluk" style="margin-top:8px">Bu nokta için dalga verisi yok. Haritadan biraz daha açık denize dokun.</p>' : ""}
   <h2>Avın hareketli saatleri</h2><div class="degerler">${D("Sabah", a1(dog))}${D("Akşam", a1(bat))}${ag.tepe ? D("Ay tepede", a1(ag.tepe)) : ""}${ag.dip ? D("Ay altta", a1(ag.dip)) : ""}${ag.dogus ? D("Ay doğuşu", a2(ag.dogus)) : ""}${ag.batis ? D("Ay batışı", a2(ag.batis)) : ""}</div><p class="soluk" style="margin-top:8px">${ay.ad}, yüzde ${ay.isik} aydınlık. Ay saatleri balıkçı geleneğidir (solunar), kesin bilim değildir.</p>
@@ -134,7 +137,7 @@ async function sec(la, lo, ad) {
 function yerListe() { const l = oku("yerler", []); return l; }
 function cizHaritaCip() {
   $("#hizli").innerHTML = HIZLI.map(([ad], i) => `<button class="cip ${yer.ad === ad ? "acik" : ""}" data-hizli="${i}">${ad}</button>`).join("");
-  $("#haritaCip").innerHTML = [["mera", "Meralar"], ["rota", "Göç yolları"], ["kayit", "Tür kayıtları"], ["yerler", "Yerlerim"]].map(([k, a]) => `<button class="cip ${kip === k ? "acik" : ""}" data-kip="${k}">${a}</button>`).join("");
+  $("#haritaCip").innerHTML = [["mera", "Meralar"], ["kuytu", "Kuytu kıyılar"], ["rota", "Göç yolları"], ["kayit", "Tür kayıtları"], ["yerler", "Yerlerim"]].map(([k, a]) => `<button class="cip ${kip === k ? "acik" : ""}" data-kip="${k}">${a}</button>`).join("");
   $("#turSec").innerHTML = `<option value="">Tüm balıklar</option>` + TURLER.filter(t => t.sinir !== "yasak" && t.sinir !== "yeme").map(t => `<option ${t.ad === turSec ? "selected" : ""}>${esc(t.ad)}</option>`).join("");
 }
 const okYonu = (a, b) => { const p = harita.latLngToLayerPoint(a), q = harita.latLngToLayerPoint(b); return Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; };
@@ -150,10 +153,10 @@ const aySecici = () => `<div class="cipler">${AYLAR.map((a, i) => `<button class
 // ---- meralar
 const uzaklik = (a, b) => Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 111.2 * Math.cos(R * a.lat));   // km
 const KIYITUR = { m: "mendirek", i: "iskele", b: "burun", t: "tas", w: "batik", k: "kumsal", c: "ciftlik" };
-const KIYILAR = KIYI.split("\n").map(s => { const [t, ad, la, lo] = s.split("|"), tip = KIYITUR[t]; return { ad: ad || MERATUR[tip][0], lat: +la, lon: +lo, tip, tur: MERATUR[tip][2], not: MERATUR[tip][3] }; });
+const KIYILAR = KIYI.split("\n").map((s, no) => { const [t, ad, la, lo] = s.split("|"), tip = KIYITUR[t]; return { ad: ad || MERATUR[tip][0], lat: +la, lon: +lo, tip, no, tur: MERATUR[tip][2], not: MERATUR[tip][3] }; });   // no: KORUNAK sırası
 let meralar = [];
 function meraListe() {
-  const bil = MERALAR.map(([ad, lat, lon, tur, not]) => ({ ad, lat, lon, tur, not, tip: "bilinen" }));
+  const bil = MERALAR.map(([ad, lat, lon, tur, not], i) => ({ ad, lat, lon, tur, not, tip: "bilinen", no: KIYILAR.length + i }));
   return [...bil, ...KIYILAR].filter(m => !turSec || m.tur.includes(turSec)).map(m => ({ ...m, km: uzaklik(yer, m) })).sort((a, b) => a.km - b.km);
 }
 function meraCiz() {
@@ -177,6 +180,7 @@ function cizHaritaAlt() {
   if (kip === "mera") { meraCiz(); const yakin = meralar.filter(m => m.km < 60).slice(0, 20), tipler = [...new Set(meralar.map(m => m.tip))];
     E.innerHTML = ust + `<h2>${turSec ? esc(turSec) + " için meralar" : "Yakındaki meralar"}</h2>` + (yakin.length ? yakin.map(m => `<button class="satir" data-meragit="${meralar.indexOf(m)}"><b>${esc(m.ad)}</b><small>${m.ad === MERATUR[m.tip][0] ? "" : esc(MERATUR[m.tip][0]) + ", "}${sayi(m.km, m.km < 10 ? 1 : 0)} km. ${esc(m.tur.slice(0, 5).join(", "))}</small></button>`).join("") : `<p>${turSec ? "Bu balık için 60 km içinde işaretli yer yok." : "60 km içinde işaretli yer yok."} Haritada başka bir kıyıya dokun.</p>`)
       + `<div class="renkAcik">${tipler.map(t => `<span><i style="background:${MERATUR[t][1]}"></i>${MERATUR[t][0]}</span>`).join("")}</div><p class="soluk">Aliağa ve İzmir'in bilinen meraları yerel haber sitelerinden, diğer ${KIYILAR.length} nokta OpenStreetMap'teki mendirek, iskele, burun, kumsal, taşlık ve batıklardan. Balıklar o tür yerde beklenenlerdir, garanti değildir. Liman, marina, askerî ve koruma alanlarında levhalara uy. Derinlik kabadır, seyir için kullanma.</p>`; }
+  else if (kip === "kuytu") kuytuCiz(E, ust);
   else if (kip === "rota") { const tum = ROTALAR.filter(rotaUyar), r = tum.filter(k => k.ay.includes(hAy)); rotaCiz(r);
     E.innerHTML = ust + aySecici() + (r.length ? r.map((k, i) => `<div class="renkli"><i style="background:${k.renk}"></i><div><h3>${esc(k.tur)}</h3>${esc(k.yon)}. ${esc(k.bilgi)}<br><button data-git="${ROTALAR.indexOf(k)}" style="min-height:44px;color:var(--vurgu);font-weight:600">Haritada göster</button><div class="soluk">Kaynak: ${esc(k.kaynak)}</div></div></div>`).join("") : `<p>${turSec && !tum.length ? esc(turSec) + " için kaynaklarda göç yolu yok; daha çok yerleşik ya da verisi az bir tür." : AYUZUN[hAy - 1][0].toLocaleUpperCase("tr") + AYUZUN[hAy - 1].slice(1) + " ayı için belirgin bir geçiş yok." + (tum.length && turSec ? " Geçiş ayları: " + [...new Set(tum.flatMap(k => k.ay))].sort((a, b) => a - b).map(a => AYLAR[a - 1]).join(", ") + "." : "")}</p>`) + `<p class="soluk" style="margin-top:12px">Çizgiler bilimsel yayınlardaki genel geçiş yönüdür, sürünün o anki yeri değildir. Canlı sürü takibi yapan açık bir sistem yok. Büyük balıkçı teknelerinin son günlerde nerede çalıştığını <a href="https://globalfishingwatch.org/map">Global Fishing Watch haritasında</a> görebilirsin.</p>`; const c = E.querySelector(".cipler"), v = c.querySelector(".acik"); c.scrollLeft = v.offsetLeft - c.clientWidth / 2 + v.clientWidth / 2; }
   else if (kip === "kayit") { katRota.clearLayers();
@@ -216,10 +220,10 @@ let bDeniz = null, bSuz = "simdi", bAra = "", bAcik = "";
 function cizBalik() {
   const dz = bDeniz || denizi(yer.lat, yer.lon), ay = new Date().getMonth() + 1, q = bAra.toLocaleLowerCase("tr");
   let l = TURLER.filter(t => q ? (t.ad + " " + t.latin + " " + t.yem.join(" ")).toLocaleLowerCase("tr").includes(q) : t.deniz.includes(dz) && (bSuz === "hepsi" || (bSuz === "tehlike" ? t.tehlike : t.ay.includes(ay) && t.sinir !== "yasak")));
-  $("#s-balik").innerHTML = `<div class="ara"><input id="balikAra" type="search" placeholder="Balık ya da yem ara" aria-label="Balık ya da yem ara" value="${esc(bAra)}"></div>
+  $("#s-balik").innerHTML = `<div class="ara"><input id="balikAra" type="search" placeholder="Balık ya da yem ara" aria-label="Balık ya da yem ara" value="${esc(bAra)}"></div>${bAra ? "" : kararKutu()}
   <div class="cipler">${Object.entries(DENIZ).map(([k, a]) => `<button class="cip ${dz === k ? "acik" : ""}" data-deniz="${k}">${a}</button>`).join("")}</div>
   <div class="cipler" style="margin-top:0">${[["simdi", AYUZUN[ay - 1][0].toLocaleUpperCase("tr") + AYUZUN[ay - 1].slice(1) + " ayında"], ["hepsi", "Tüm yıl"], ["tehlike", "Tehlikeli ve yasak"]].map(([k, a]) => `<button class="cip ${bSuz === k ? "acik" : ""}" data-suz="${k}">${a}</button>`).join("")}</div>
-  <div id="turListe">${turListe(l, ay)}</div><p class="soluk" style="margin-top:14px">Boy ve sınırlar: 6/2 Amatör Avcılık Tebliği (2024/21, 16 Eylül 2026 değişikliğiyle), 31 Ağustos 2028'e kadar. Değişiklikleri Resmî Gazete'den izle. Aylar ve yemler yaygın amatör bilgisidir, bölgene göre değişir.</p>`;
+  <div id="turListe">${turListe(l, ay)}</div><p class="soluk" style="margin-top:14px">Boy ve sınırlar: 6/2 Amatör Avcılık Tebliği (2024/21, 16 Eylül 2026 değişikliğiyle), 31 Ağustos 2028'e kadar. Değişiklikleri Resmî Gazete'den izle. Aylar ve yemler yaygın amatör bilgisidir, bölgene göre değişir.</p>`; kararYaz();
 }
 function turListe(l, ay) {
   return l.length ? l.map(t => { const y = bugunYasak(t), durum = t.sinir === "yasak" ? ["kotu", "Tamamen yasak"] : t.sinir === "yeme" ? ["kotu", "Zehirli"] : y ? ["kotu", "Şu an yasak"] : t.ay.includes(ay) ? ["iyi", "Mevsimi"] : ["", ""], a = bAcik === t.ad;
@@ -230,7 +234,7 @@ function turListe(l, ay) {
 function cizRehber() {
   const c = oku("canta", {}), m = l => l.map(([a, b, d]) => `<div class="madde"><b>${esc(a)}</b>${d ? `<span class="soluk">${esc(b)}</span><br>${esc(d)}` : esc(b)}</div>`).join("");
   $("#s-rehber").innerHTML = `<h2>Rehber</h2>
-  <details open><summary>Nasıl kullanılır</summary><div>${m([["1. Hava", "Renkli işarete bak: kırmızıysa çıkma. \"Bugün ne yapayım?\" sana saat, yer, balık ve yem önerir."], ["2. Harita", "Aliağa ya da başka bir yere dokun. Üstteki listeden balığını seç, noktalar ona göre süzülür."], ["3. Balıklar", "Balığa dokun; yemini, takımını ve yasal boyunu gör. Yeşil \"Mevsimi\" yazısı bu ay uygun demek."], ["4. Defter", "Tuttuğunu kaydet. Yer, saat ve hava kendiliğinden eklenir."]])}<button class="dugme genis" style="margin-top:12px" data-is="turBasla">Adım adım göster</button></div></details>
+  <details open><summary>Nasıl kullanılır</summary><div>${m([["1. Hava", "Renkli işarete bak: kırmızıysa çıkma. \"Bugün ne yapayım?\" sana saat, yer, balık ve yem önerir."], ["2. Harita", "Aliağa ya da başka bir yere dokun. Üstteki listeden balığını seç, noktalar ona göre süzülür."], ["3. Balıklar", "Balığa dokun; yemini, takımını ve yasal boyunu gör. Yeşil \"Mevsimi\" yazısı bu ay uygun demek."], ["4. Kuytu kıyı", "Harita, Kuytu kıyılar: yeşil noktalar rüzgâr ve dalga almayan yerler. Şimdi, akşam ya da sabah için bak."], ["5. Balığa çıkıyorum", "Hava sayfasındaki düğmeye bas. Dönüş saatin ve yerin yakınına gider. Dönünce Döndüm'e bas."], ["6. Alabilir miyim?", "Balıklar sayfasının üstünde balığı seç, boyunu yaz."], ["7. Defter", "Tuttuğunu kaydet. Beş kayıttan sonra senin için hangi rüzgâr, saat ve yemin iyi olduğunu söyler."]])}<button class="dugme genis" style="margin-top:12px" data-is="turBasla">Adım adım göster</button></div></details>
   <details><summary>Çanta kontrolü (${CANTA.filter(k => c[k]).length} / ${CANTA.length})</summary><div>${CANTA.map(k => `<label class="isaret"><input type="checkbox" data-canta="${esc(k)}" ${c[k] ? "checked" : ""}>${esc(k)}</label>`).join("")}<button class="dugme ikinci" style="margin-top:12px" data-is="cantaSil">İşaretleri temizle</button></div></details>
   <details id="yemler"><summary>Yemler: hazırlama ve saklama</summary><div>${m(YEMLER)}</div></details>
   <details><summary>Takımlar: nasıl bağlanır</summary><div>${m(TAKIMLAR)}</div></details>
@@ -243,11 +247,11 @@ function cizRehber() {
 
 // ---- av defteri
 const defter = () => oku("defter", []);
-function anlik() { if (!hava) return null; const l = saatler(), x = l[simdiIdx(l)]; return Math.abs(Date.now() - x.t) < 2 * SAAT ? { p: Math.round(x.p), w: Math.round(x.w), yon: ruzgarAd(x.yon), su: x.su == null ? null : Math.round(x.su), dalga: x.dalga, ay: ayEvre(Date.now()).ad } : null; }
+function anlik() { if (!hava) return null; const l = saatler(), x = l[simdiIdx(l)]; return Math.abs(Date.now() - x.t) < 2 * SAAT ? { p: Math.round(x.p), w: Math.round(x.w), yon: ruzgarAd(x.yon), f: l[simdiIdx(l) - 3] ? Math.round(x.p - l[simdiIdx(l) - 3].p) : null, su: x.su == null ? null : Math.round(x.su), dalga: x.dalga, ay: ayEvre(Date.now()).ad } : null; }
 function cizDefter() {
   const l = defter(), say = k => { const m = {}; l.forEach(r => { if (r[k]) m[r[k]] = (m[r[k]] || 0) + (+r.adet || 1); }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, n]) => esc(a) + " (" + n + ")").join(", "); }, bs = l.filter(r => r.hava);
   $("#s-defter").innerHTML = `<h2>Yeni av</h2><label>Tür<select id="dTur">${TURLER.filter(t => t.sinir !== "yasak" && t.sinir !== "yeme").map(t => `<option>${esc(t.ad)}</option>`).join("")}<option>Diğer</option></select></label><div class="ikili"><label>Adet<input id="dAdet" type="number" inputmode="numeric" min="1" value="1"></label><label>Boy, cm<input id="dBoy" type="number" inputmode="decimal" min="1"></label></div><div id="dUyari"></div><label>Yem<input id="dYem" list="yemL" maxlength="40"><datalist id="yemL">${YEMLER.map(y => `<option value="${esc(y[0])}">`).join("")}</datalist></label><label>Not<textarea id="dNot" maxlength="300"></textarea></label><p class="soluk" style="margin-top:8px">Yer (${esc(yer.ad)}), saat ve o anki hava kendiliğinden eklenir.</p><button class="dugme genis" data-is="avKaydet">Avı kaydet</button>
-  <h2>Kayıtlar</h2>${l.length ? `<div class="degerler" style="grid-template-columns:1fr">${[["En çok tür", say("tur")], ["En iyi yem", say("yem")], ["En iyi yer", say("yer")], bs.length >= 3 && ["Ortalama basınç", Math.round(bs.reduce((a, r) => a + r.hava.p, 0) / bs.length) + " hPa"]].filter(k => k && k[1]).map(([a, b]) => `<div><span>${a}</span><b style="white-space:normal;text-align:right">${b}</b></div>`).join("")}</div>${l.map(r => `<div class="kayit"><div><b>${r.adet} ${esc(r.tur)}${r.boy ? ", " + sayi(+r.boy) + " cm" : ""}</b><br>${esc(r.yer)}, ${new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(r.at)}${r.yem ? "<br>Yem: " + esc(r.yem) : ""}${r.hava ? `<br><span class="soluk">${r.hava.p} hPa, ${r.hava.yon} ${r.hava.w} km/sa${r.hava.su != null ? ", su " + r.hava.su + "°C" : ""}, ${esc(r.hava.ay.toLocaleLowerCase("tr"))}</span>` : ""}${r.not ? "<br>" + esc(r.not) : ""}</div><button data-avsil="${r.at}" aria-label="${esc(r.tur)} kaydını sil">Sil</button></div>`).join("")}` : "<p>Henüz kayıt yok. Birkaç avdan sonra burada hangi yem, yer ve basınçta daha çok tuttuğun görünür.</p>"}
+  ${ogrenYaz()}<h2>Kayıtlar</h2>${l.length ? `<div class="degerler" style="grid-template-columns:1fr">${[["En çok tür", say("tur")], ["En iyi yem", say("yem")], ["En iyi yer", say("yer")], bs.length >= 3 && ["Ortalama basınç", Math.round(bs.reduce((a, r) => a + r.hava.p, 0) / bs.length) + " hPa"]].filter(k => k && k[1]).map(([a, b]) => `<div><span>${a}</span><b style="white-space:normal;text-align:right">${b}</b></div>`).join("")}</div>${l.map(r => `<div class="kayit"><div><b>${r.adet} ${esc(r.tur)}${r.boy ? ", " + sayi(+r.boy) + " cm" : ""}</b><br>${esc(r.yer)}, ${new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(r.at)}${r.yem ? "<br>Yem: " + esc(r.yem) : ""}${r.hava ? `<br><span class="soluk">${r.hava.p} hPa, ${r.hava.yon} ${r.hava.w} km/sa${r.hava.su != null ? ", su " + r.hava.su + "°C" : ""}, ${esc(r.hava.ay.toLocaleLowerCase("tr"))}</span>` : ""}${r.not ? "<br>" + esc(r.not) : ""}</div><button data-avsil="${r.at}" aria-label="${esc(r.tur)} kaydını sil">Sil</button></div>`).join("")}` : "<p>Henüz kayıt yok. Birkaç avdan sonra burada hangi yem, yer ve basınçta daha çok tuttuğun görünür.</p>"}
   <h2>Yedek</h2><p class="soluk">Defter, yerler ve çanta tek metin olarak paylaşılır; kendine mesaj atıp saklayabilirsin.</p><div class="ikili"><button class="dugme ikinci" data-is="yedekVer">Yedeği paylaş</button><button class="dugme ikinci" data-is="yedekAc">Yedekten yükle</button></div><div id="yedekAl"></div>`;
 }
 const boyBak = () => { const t = TURLER.find(k => k.ad === $("#dTur").value), b = parseFloat($("#dBoy").value); $("#dUyari").innerHTML = t && t.boy && b && b < t.boy ? `<div class="tehlike" style="margin:12px 0 0">Yasal boy ${t.boy} cm. Bunu geri bırak.</div>` : t && bugunYasak(t) ? `<div class="tehlike" style="margin:12px 0 0">Şu an av yasağı var: ${yasakYaz(t)}</div>` : ""; };
@@ -255,18 +259,104 @@ async function paylas(metin) { if (N) return N.paylas(metin); if (navigator.shar
 function havaMetni() { if (!hava) return null; const l = saatler(), i = simdiIdx(l), x = l[i], g = guvenlik(l.slice(i, i + 12)), ol = Math.max(0, ...l.slice(i, i + 6).map(k => k.olas ?? 0)); return `${yer.ad}, ${saatYaz(Date.now())}\nBasınç ${sayi(x.p)} hPa\nRüzgâr ${ruzgarAd(x.yon)} ${sayi(x.w)} km/sa, hamle ${sayi(x.hamle)}\nYağış ihtimali %${ol} (6 saat)${x.dalga != null ? "\nDalga " + sayi(x.dalga, 1) + " m" : ""}${x.su != null ? "\nDeniz suyu " + sayi(x.su) + "°C" : ""}\n${g[1]}\nhttps://maps.google.com/?q=${yer.lat},${yer.lon}`; }
 function yedekYukle() {
   try { const v = JSON.parse($("#yedekMetin").value.trim()); if (v.uygulama !== "balik-havasi" || !Array.isArray(v.defter) || !Array.isArray(v.yerler)) throw 0;
-    const temizAv = v.defter.filter(r => r && typeof r.tur === "string" && Number.isFinite(r.at)).map(r => ({ at: r.at, tur: r.tur, adet: Math.max(1, parseInt(r.adet) || 1), boy: parseFloat(r.boy) || null, yem: String(r.yem || ""), not: String(r.not || ""), yer: String(r.yer || ""), hava: r.hava && Number.isFinite(r.hava.p) ? { p: r.hava.p, w: +r.hava.w || 0, yon: esc(r.hava.yon || ""), su: Number.isFinite(r.hava.su) ? r.hava.su : null, ay: String(r.hava.ay || "") } : null }));
+    const temizAv = v.defter.filter(r => r && typeof r.tur === "string" && Number.isFinite(r.at)).map(r => ({ at: r.at, tur: r.tur, adet: Math.max(1, parseInt(r.adet) || 1), boy: parseFloat(r.boy) || null, yem: String(r.yem || ""), not: String(r.not || ""), yer: String(r.yer || ""), hava: r.hava && Number.isFinite(r.hava.p) ? { p: r.hava.p, w: +r.hava.w || 0, yon: esc(r.hava.yon || ""), f: Number.isFinite(r.hava.f) ? r.hava.f : null, su: Number.isFinite(r.hava.su) ? r.hava.su : null, ay: String(r.hava.ay || "") } : null }));
     const var1 = new Map([...temizAv, ...defter()].map(r => [r.at, r])); yaz("defter", [...var1.values()].sort((a, b) => b.at - a.at));
     const yl = yerListe(); v.yerler.filter(y => y && typeof y.ad === "string" && Number.isFinite(y.lat) && Number.isFinite(y.lon)).forEach(y => { if (!yl.some(k => k.lat === y.lat && k.lon === y.lon)) yl.push({ ad: y.ad, lat: y.lat, lon: y.lon }); }); yaz("yerler", yl);
     cizDefter(); bildir(temizAv.length + " kayıt yüklendi"); } catch (e) { bildir("Bu metin yedek değil"); }
 }
 
+// ---- kuytu kıyı: rüzgâra ve ölü dalgaya göre meranın önündeki dalga (yaklaşık, kıyı çizgisinden hesaplanır)
+const acikKm = (no, yon) => { const c = KORUNAK[no * 16 + Math.round(yon / 22.5) % 16]; return c === undefined || c === "-" ? null : (parseInt(c, 36) / 3.5) ** 2; };
+function dalgaTahmin(no, x) {
+  const f = x.yon == null ? null : acikKm(no, x.yon); if (f == null) return null;
+  const u = x.w / 3.6, ruz = Math.min(.0016 * u * Math.sqrt(f * 1000 / 9.81), .24 * u * u / 9.81), fd = x.dyon == null ? null : acikKm(no, x.dyon), olu = x.dalga == null || fd == null ? 0 : x.dalga * Math.sqrt(Math.min(1, fd / 40));
+  return Math.max(ruz, olu);
+}
+const KUYTU = [["Kuytu", "#1F7A4D"], ["Az dalgalı", "#D08A1E"], ["Dalga alır", "#B3261E"]];
+const kuytuluk = (no, l) => { const h = l.map(x => dalgaTahmin(no, x)).filter(v => v != null); if (!h.length) return null; const d = Math.max(...h); return { d, s: d < .25 ? 0 : d < .6 ? 1 : 2 }; };
+let kZaman = 0;
+function kuytuSaat() {   // seçilen zamanın saatleri
+  const l = saatler(), G = hava.h.daily, n = Date.now(), b = Math.max(0, G.time.findLastIndex(t => t * 1000 <= n)), ak = G.sunset[b] * 1000 > n ? b : b + 1, sb = G.sunrise[b] * 1000 > n ? b : b + 1;
+  const z = [["Şimdi", n, n + 5 * SAAT], [ak === b ? "Bu akşam" : "Yarın akşam", G.sunset[ak] * 1000 - 2 * SAAT, G.sunset[ak] * 1000 + 2 * SAAT], [sb === b ? "Bu sabah" : "Yarın sabah", G.sunrise[sb] * 1000 - SAAT, G.sunrise[sb] * 1000 + 4 * SAAT]];
+  return { z, l: l.filter(x => x.t > z[kZaman][1] - SAAT && x.t <= z[kZaman][2]) };
+}
+function kuytuCiz(E, ust) {
+  katRota.clearLayers(); if (!hava) { E.innerHTML = ust + `<p style="margin-top:12px">${hataVar ? "Hava alınamadı. Bağlantını kontrol et." : "Hava yükleniyor"}</p>`; return; }
+  const { z, l } = kuytuSaat(); meralar = meraListe().filter(m => m.km < 80 && !["batik", "tas", "ciftlik"].includes(m.tip)).map(m => ({ ...m, k: kuytuluk(m.no, l) })).filter(m => m.k);
+  for (let i = meralar.length - 1; i >= 0; i--) { const m = meralar[i]; L.circleMarker([m.lat, m.lon], { radius: 9 - 1.5 * m.k.s, color: "#fff", weight: 2, fillColor: KUYTU[m.k.s][1], fillOpacity: 1 }).addTo(katRota).bindPopup(`<b>${esc(m.ad)}</b><br>${KUYTU[m.k.s][0]}, dalga yaklaşık ${sayi(m.k.d, 1)} m<br>${esc(m.tur.slice(0, 6).join(", "))}${m.not ? "<br>" + esc(m.not) : ""}<br><button data-mera="${i}" style="min-height:44px;color:#B4481C;font-weight:600">Avlanma yerim yap</button>`); }
+  const x = l.reduce((a, k) => (k.w > a.w ? k : a), l[0]), iyi = meralar.filter(m => m.k.s === 0).slice(0, 12);
+  E.innerHTML = ust + `<div class="cipler">${z.map(([a], i) => `<button class="cip ${i === kZaman ? "acik" : ""}" data-kzaman="${i}">${a}</button>`).join("")}</div><h2 style="margin-top:14px">Rüzgâr ${ruzgarAd(x.yon)}, en çok ${sayi(x.w)} km/sa</h2><div class="renkAcik" style="margin-top:6px">${KUYTU.map(([a, r]) => `<span><i style="background:${r}"></i>${a}</span>`).join("")}</div>`
+    + (iyi.length ? `<h2>${turSec ? esc(turSec) + " için kuytu yerler" : "Yakındaki kuytu yerler"}</h2>` + iyi.map(m => `<button class="satir" data-meragit="${meralar.indexOf(m)}"><b>${esc(m.ad)}</b><small>${sayi(m.km, m.km < 10 ? 1 : 0)} km. ${esc(m.tur.slice(0, 4).join(", "))}</small></button>`).join("") : "<p>80 km içinde kuytu yer görünmüyor.</p>")
+    + `<div class="tehlike" style="margin-top:14px">Karadan esen rüzgârda kıyı sakin görünür ama kayığı ve şişme botu açığa sürükler.</div><p class="soluk">Kıyı çizgisi, rüzgâr ve dalga tahmininden hesaplanır, yaklaşıktır. Küçük mendirekler hesapta yok. Gidince denize kendin bak.</p>`;
+}
+
+// ---- haftanın günleri
+function haftaCiz(l, bugun) {
+  const G = hava.h.daily, S = { "": ["iyi", "Uygun"], orta: ["orta", "Dikkat"], kotu: ["kotu", "Çıkma"] };
+  return `<h2 id="hafta">Hangi gün çıkılır</h2><div class="hafta">${G.time.map((t, n) => { if (n < bugun) return ""; const k = l.filter(x => x.t >= Math.max(Date.now() - SAAT, G.sunrise[n] * 1000 - SAAT) && x.t <= G.sunset[n] * 1000 + SAAT), s = k.length ? S[guvenlik(k)[0]] : ["", "Bitti"]; return `<div class="${s[0]}"><span>${n === bugun ? "Bugün" : bicim({ weekday: "short" }).format(t * 1000)}</span><i></i><b>${s[1]}</b></div>`; }).join("")}</div><p class="soluk" style="margin-top:8px">Gün ışığındaki rüzgâr, dalga, sis ve fırtınaya göre. Uzak günler değişebilir.</p>`;
+}
+
+// ---- "Bu balığı alabilir miyim?"
+let kTur = "", kBoy = "";
+function kararVer(t, boy) {
+  if (t.sinir === "yasak") return ["kotu", "Bırak", "Avı tamamen yasak."];
+  if (t.sinir === "yeme") return ["kotu", "Sakın yeme", "Zehirlidir. Pişirmek zehri yok etmez."];
+  if (bugunYasak(t)) return ["kotu", "Bırak", "Av yasağı: " + yasakYaz(t) + "."];
+  if (t.boy && !boy) return ["", "Boyunu yaz", "En az " + t.boy + " cm olmalı."];
+  if (t.boy && boy < t.boy) return ["kotu", "Bırak", "En az " + t.boy + " cm olmalı, seninki " + sayi(boy, boy % 1 ? 1 : 0) + " cm."];
+  return ["iyi", "Alabilirsin", (t.boy ? "" : "Listede boy sınırı yok. ") + (t.sinir === "kg" ? "Kiloyla sınırlı türlerin toplamı günde en çok 5 kg." : "Günde en çok " + t.sinir + ". Adetle sınırlı türlerin toplamı 3'ü geçemez.") + (t.tehlike ? " Dikenlerine dikkat et." : "")];
+}
+const kararYaz = () => { const E = $("#kSonuc"), t = TURLER.find(k => k.ad === kTur); if (!E) return; const k = t && kararVer(t, parseFloat(String(kBoy).replace(",", "."))); E.innerHTML = k ? `<div class="uyari ${k[0] === "kotu" ? "kotu" : k[0] ? "" : "orta"}"><i></i><div><b>${k[1]}</b>${esc(k[2])}</div></div>` : ""; };
+const kararKutu = () => `<div id="karar"><h2 style="margin-top:16px">Bu balığı alabilir miyim?</h2><div class="ikili" style="grid-template-columns:3fr 2fr"><label style="margin:0">Balık<select id="kTur"><option value="">Seç</option>${[...TURLER].sort((a, b) => a.ad.localeCompare(b.ad, "tr")).map(t => `<option ${t.ad === kTur ? "selected" : ""}>${esc(t.ad)}</option>`).join("")}</select></label><label style="margin:0">Boy, cm<input id="kBoy" type="text" inputmode="decimal" maxlength="5" value="${esc(kBoy)}"></label></div><div id="kSonuc"></div><p class="soluk" style="margin-top:8px">Ağzı kapalı, burun ucundan kuyruk ucuna ölç.</p></div>`;
+
+// ---- defterden öğrenme
+const gunDilim = t => { const s = +bicim({ hour: "2-digit", hourCycle: "h23" }).format(t); return s < 5 || s >= 21 ? "Gece" : s < 10 ? "Sabah" : s < 16 ? "Gündüz" : "Akşam"; };
+function ogren() {   // en az 5 kayıt varsa, 3 kez ve %40 üstünde tekrarlayanlar
+  const l = defter(); if (l.length < 5) return [];
+  const enCok = (ad, f) => { const m = {}, k = l.map(f).filter(Boolean); k.forEach(v => { m[v] = (m[v] || 0) + 1; }); const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0]; return e && e[1] >= 3 && e[1] / k.length >= .4 ? { ad, v: e[0], n: e[1], t: k.length } : null; };
+  return [enCok("Rüzgâr", r => r.hava && r.hava.yon), enCok("Saat", r => gunDilim(r.at)), enCok("Yem", r => r.yem), enCok("Basınç", r => r.hava && r.hava.f != null && (r.hava.f <= -1 ? "Düşerken" : r.hava.f >= 1 ? "Yükselirken" : "Sabitken")), enCok("Ay", r => r.hava && r.hava.ay), enCok("Yer", r => r.yer)].filter(Boolean);
+}
+const ogrenYaz = () => { const o = ogren(); return o.length ? `<h2>Senin için işe yarayan</h2><div class="degerler" style="grid-template-columns:1fr">${o.map(k => `<div><span>${k.ad}</span><b style="white-space:normal;text-align:right">${esc(k.v)} <small class="soluk">${k.t} kayıttan ${k.n}</small></b></div>`).join("")}</div>` : ""; };
+
+// ---- balığa çıkış takibi
+const telTemiz = s => { let n = String(s).replace(/[^\d+]/g, ""); if (n.startsWith("+")) n = n.slice(1); else if (n.startsWith("00")) n = n.slice(2); else if (n.startsWith("0")) n = "90" + n.slice(1); else if (n.length === 10) n = "90" + n; return /^\d{10,15}$/.test(n) ? n : ""; };
+const disari = u => { const a = document.createElement("a"); a.href = u; if (!N && u.startsWith("https")) { a.target = "_blank"; a.rel = "noopener"; } document.body.append(a); a.click(); a.remove(); };
+const NASIL = ["Kıyıdan", "Kayalıktan", "Tekneyle", "Dalarak"], haritaLink = y => "https://maps.google.com/?q=" + y.lat + "," + y.lon;
+function cikisAl() { const c = oku("cikis", null); if (!c) return null; if (N && N.cikisDonus) { const d = N.cikisDonus(); if (!d) { yaz("cikis", null); return null; } if (d !== c.donus) { c.donus = d; yaz("cikis", c); } } return c; }
+const tarihSaat = t => new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(t), yerelSaat = t => new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
+const cikisMetin = c => `Balığa çıkıyorum (${c.nasil.toLocaleLowerCase("tr")}).\nYer: ${c.ad}\n${haritaLink(c)}\nDönüş: ${tarihSaat(c.donus)}\n${yerelSaat(c.donus + SAAT / 2)} olduğunda haber vermediysem beni ara. Ulaşamazsan 112'yi ara, bu yeri söyle.`;
+function gonder(metin, yol) { const k = oku("yakin", {}), n = telTemiz(k.tel || ""); if (!n || yol === "paylas") return paylas(metin); disari(yol === "sms" ? "sms:+" + n + (/iPhone|iPad/.test(navigator.userAgent) ? "&" : "?") + "body=" + encodeURIComponent(metin) : "https://wa.me/" + n + "?text=" + encodeURIComponent(metin)); }
+const cikisKart = () => { const c = cikisAl(); if (!c) return '<button class="dugme genis" id="cikisAc" style="margin-top:14px" data-s="cikis">Balığa çıkıyorum</button>'; const gec = Date.now() > c.donus; return `<div class="uyari ${gec ? "kotu" : "orta"}" id="cikisAc"><i></i><div style="flex:1"><b>${gec ? "Dönüş saatin geçti" : "Balıktasın"}</b>Dönüş: ${tarihSaat(c.donus)}<div class="ikili" style="margin-top:10px"><button class="dugme" data-is="dondum">Döndüm</button><button class="dugme ikinci" data-s="cikis">Ayrıntı</button></div></div></div>`; };
+function cizCikis() {
+  const c = cikisAl(), E = $("#s-cikis"), k = oku("yakin", {});
+  if (c) { const gec = Date.now() > c.donus;
+    E.innerHTML = `<h2>${gec ? "Dönüş saatin geçti" : "Balıktasın"}</h2><div class="degerler" style="grid-template-columns:1fr"><div><span>Yer</span><b style="white-space:normal;text-align:right">${esc(c.ad)}</b></div><div><span>Dönüş</span><b>${tarihSaat(c.donus)}</b></div></div>
+    <button class="dugme genis" style="margin-top:16px;min-height:60px;font-size:20px" data-is="dondum">Döndüm</button><div class="ikili" style="margin-top:12px"><button class="dugme ikinci" data-is="cikisUzat">1 saat uzat</button><button class="dugme ikinci" data-is="konumGonder">Konumumu gönder</button></div>
+    <h2>Acil durumda</h2><a class="dugme genis acil" href="tel:112">112'yi ara</a><p style="margin-top:10px">Denizdeysen "Sahil Güvenlik" iste. Yerini böyle söyle:</p><div class="tehlike" id="acilYer" style="font-size:20px">${esc(c.ad)}<br>${sayi(c.lat, 4)} kuzey, ${sayi(c.lon, 4)} doğu</div><button class="dugme ikinci genis" data-is="acilKonum">Şu anki yerimi bul</button>
+    <p class="soluk" style="margin-top:14px">${N && N.cikisDonus ? "Dönüş saatinde telefon çalar." + (c.sms ? " 30 dakika içinde \"Döndüm\" demezsen yakınına SMS gider. Telefon kapalı ya da çekmiyorsa SMS gitmez." : "") : "Bu sürüm uygulama kapalıyken alarm çalamaz. Telefonuna ayrıca alarm kur."}</p>${N && N.bildirimAcik && !N.bildirimAcik() ? '<div class="tehlike">Bildirimler kapalı, alarmı duymazsın. Telefon ayarlarından Balık Havası bildirimlerini aç.</div>' : ""}`; return; }
+  const g = hava ? (l => guvenlik(l.slice(simdiIdx(l), simdiIdx(l) + 12)))(saatler()) : null, d = new Date(Math.ceil((Date.now() + 4 * SAAT) / 18e5) * 18e5);
+  E.innerHTML = `<h2>Balığa çıkıyorum</h2><p>Nerede olduğunu ve ne zaman döneceğini bir yakının bilsin.</p>${g && g[0] ? `<div class="uyari ${g[0]}"><i></i><div><b>${g[1]}</b>${g[2]}</div></div>` : ""}
+  <div class="degerler" style="grid-template-columns:1fr;margin-top:8px"><div><span>Yer</span><b style="white-space:normal;text-align:right">${esc(yer.ad)}</b></div></div><button class="cip" style="margin-top:10px" data-s="harita">Yeri değiştir</button>
+  <div class="ikili"><label>Dönüş saati<input id="cSaat" type="time" value="${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}"></label><label>Nasıl<select id="cNasil">${NASIL.map(a => `<option ${a === k.nasil ? "selected" : ""}>${a}</option>`).join("")}</select></label></div><p class="soluk" id="cGun" style="margin-top:6px"></p>
+  <label>Yakınının telefonu<input id="cTel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="05xx xxx xx xx" value="${esc(k.tel || "")}"></label>
+  ${N && N.cikisBasla ? `<label class="isaret" style="margin-top:8px"><input type="checkbox" id="cSms" ${k.sms && N.smsVar() ? "checked" : ""}>Dönmezsem yakınıma SMS at</label><p class="soluk" style="margin-top:6px">Dönüşten 30 dakika sonra hâlâ "Döndüm" demediysen gider. Telefon kapalı ya da çekmiyorsa gitmez, bu yüzden şimdi de haber ver.</p>${N.smsVar() ? '<button class="cip" data-is="smsDene">Deneme SMS\'i gönder</button>' : ""}` : ""}
+  <button class="dugme genis" style="margin-top:16px" data-is="cikisBasla">Başlat ve WhatsApp'tan haber ver</button><button class="dugme ikinci genis" style="margin-top:10px" data-is="cikisBaslaSms">Başlat ve SMS yaz</button><p class="soluk" style="margin-top:12px">Numara yalnızca bu telefonda durur. Numara yazmazsan paylaşma listesi açılır.</p>`; cGunYaz();
+}
+const donusSec = () => { const [s, m] = ($("#cSaat").value || "").split(":").map(Number); if (!Number.isFinite(s)) return null; const d = new Date(); d.setHours(s, m, 0, 0); if (d - Date.now() < 6e4) d.setDate(d.getDate() + 1); return +d; };
+const cGunYaz = () => { const t = donusSec(), E = $("#cGun"); if (E) E.textContent = t ? "Dönüş: " + tarihSaat(t) + ", " + (t - Date.now() < SAAT ? Math.round((t - Date.now()) / 6e4) + " dakika" : sayi((t - Date.now()) / SAAT, 0) + " saat") + " sonra" : ""; };
+function cikisKur(c) { yaz("cikis", c); if (N && N.cikisBasla) N.cikisBasla(c.donus, "+" + telTemiz(oku("yakin", {}).tel || ""), `Balık Havası otomatik mesajı: Balıktan {saat} gibi dönecektim, uygulamada "Döndüm" demedim. Yerim: ${c.ad} ${haritaLink(c)} Beni ara, ulaşamazsan 112'yi ara.`, !!c.sms); }
+function cikisBasla(yol) {
+  const t = donusSec(), tel = $("#cTel").value.trim(), sms = !!($("#cSms") && $("#cSms").checked); if (!t) return bildir("Dönüş saatini seç"); if (tel && !telTemiz(tel)) return bildir("Telefon numarası eksik görünüyor"); if (sms && !tel) return bildir("SMS için yakınının numarasını yaz");
+  yaz("yakin", { tel, nasil: $("#cNasil").value, sms }); const c = { bas: Date.now(), donus: t, ad: yer.ad, lat: yer.lat, lon: yer.lon, nasil: $("#cNasil").value, sms }; cikisKur(c); cizCikis(); $("main").scrollTop = 0; gonder(cikisMetin(c), yol);
+}
+const konumAl = f => { if (!navigator.geolocation) return bildir("Konum bu telefonda yok"); bildir("Konum aranıyor"); navigator.geolocation.getCurrentPosition(p => f({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }, Math.round(p.coords.accuracy)), () => bildir("Konum alınamadı. İzni ve GPS'i kontrol et."), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }); };
+window.smsSonuc = ok => { const s = $("#cSms"); if (s) { yaz("yakin", { ...oku("yakin", {}), tel: $("#cTel").value.trim(), sms: ok }); const v = $("#cSaat").value; cizCikis(); $("#cSaat").value = v; cGunYaz(); } if (!ok) bildir("SMS izni verilmedi. WhatsApp'la haber vermen yeterli."); };
+
 // ---- gezinme ve olaylar
-let sekme = "hava";
 function ac(s) {
-  sekme = s; document.querySelectorAll("nav button").forEach(b => { b.classList.toggle("acik", b.dataset.s === s); b.setAttribute("aria-current", b.dataset.s === s ? "page" : "false"); });
-  ["hava", "harita", "balik", "rehber", "defter"].forEach(k => { $("#s-" + k).hidden = k !== s; }); $("main").scrollTop = 0;
-  if (s === "harita") { haritaKur(); cizHaritaCip(); cizHaritaAlt(); } if (s === "balik") cizBalik(); if (s === "rehber") cizRehber(); if (s === "defter") cizDefter(); if (s === "hava") yukle(false);
+  sekme = s; document.querySelectorAll("nav button").forEach(b => { const bu = b.dataset.s === (s === "cikis" ? "hava" : s); b.classList.toggle("acik", bu); b.setAttribute("aria-current", bu ? "page" : "false"); });
+  ["hava", "cikis", "harita", "balik", "rehber", "defter"].forEach(k => { $("#s-" + k).hidden = k !== s; }); $("main").scrollTop = 0;
+  if (s === "harita") { haritaKur(); cizHaritaCip(); cizHaritaAlt(); } if (s === "balik") cizBalik(); if (s === "cikis") cizCikis(); if (s === "rehber") cizRehber(); if (s === "defter") cizDefter(); if (s === "hava") yukle(false);
 }
 // ---- öğretici tur
 let turNo = -1;
@@ -283,6 +373,13 @@ window.guncelVar = (ad, not) => { $("#guncelYazi").textContent = "Yeni sürüm "
 window.bildir = bildir;
 window.geri = () => { if (turNo >= 0) { turGoster(turNo > 0 ? turNo - 1 : TUR.length); return true; } if (sekme !== "hava") { ac("hava"); return true; } return false; };   // Android geri tuşu
 const ISLER = {
+  kuytuGit: () => { kip = "kuytu"; ac("harita"); if (harita.getZoom() > 11) harita.setZoom(11); },
+  cikisBasla: () => cikisBasla("wa"), cikisBaslaSms: () => cikisBasla("sms"),
+  dondum: () => { yaz("cikis", null); if (N && N.cikisBitir) N.cikisBitir(); ac("hava"); bildir("Hoş geldin. Yakınına da haber ver."); gonder("Döndüm, iyiyim."); },
+  cikisUzat: () => { const c = cikisAl(); if (!c) return ac("hava"); c.donus = Math.max(c.donus, Date.now()) + SAAT; cikisKur(c); cizCikis(); gonder("Biraz daha kalıyorum. Yeni dönüş: " + tarihSaat(c.donus) + ". " + yerelSaat(c.donus + SAAT / 2) + " olduğunda haber vermediysem beni ara."); },
+  konumGonder: () => konumAl((k, m) => gonder("Şu an buradayım (" + m + " m hassasiyet): " + haritaLink(k))),
+  acilKonum: () => konumAl((k, m) => { $("#acilYer").innerHTML = `${sayi(k.lat, 4)} kuzey, ${sayi(k.lon, 4)} doğu<br><span style="font-size:15px">${m} m hassasiyet</span>`; }),
+  smsDene: () => { const n = telTemiz($("#cTel").value); n ? N.smsDene("+" + n, "Deneme: Balık Havası SMS'i çalışıyor.") : bildir("Yakınının numarasını yaz"); },
   turBasla: () => turGoster(0), turGeri: () => turGoster(turNo - 1), turIleri: () => turGoster(turNo + 1), turKapat: () => turGoster(TUR.length),
   saatGit: () => $("#saatler").scrollIntoView({ block: "start" }), yemGit: () => { ac("rehber"); const y = $("#yemler"); y.open = true; y.scrollIntoView({ block: "start" }); },
   yenile: () => yukle(true), guncelle: () => { N.guncelle(); bildir("Güncelleme kuruluyor"); }, guncelBak: () => { bildir("Denetleniyor"); N.guncelBak(true); }, kayitAra, bolgeTur, cantaSil: () => { yaz("canta", {}); cizRehber(); },
@@ -293,7 +390,7 @@ const ISLER = {
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("button,a"); if (!b) return; const d = b.dataset;
-  if (d.s) ac(d.s); else if (d.is) ISLER[d.is](); else if (d.kip) { kip = d.kip; cizHaritaCip(); cizHaritaAlt(); } else if (d.hay) { hAy = +d.hay; cizHaritaAlt(); }
+  if (d.s) ac(d.s); else if (d.is) ISLER[d.is](); else if (d.kip) { kip = d.kip; cizHaritaCip(); cizHaritaAlt(); } else if (d.kzaman) { kZaman = +d.kzaman; cizHaritaAlt(); } else if (d.hay) { hAy = +d.hay; cizHaritaAlt(); }
   else if (d.git) { const r = ROTALAR[+d.git]; harita.fitBounds(L.latLngBounds(r.yol ? r.yol.flat() : r.nokta.map(n => [n[1], n[2]])), { padding: [24, 24] }); $("main").scrollTo({ top: 0, behavior: "smooth" }); }
   else if (d.meragit) { const m = meralar[+d.meragit]; harita.setView([m.lat, m.lon], 13); katRota.eachLayer(k => { if (k.getLatLng && k.getPopup() && k.getLatLng().lat === m.lat && k.getLatLng().lng === m.lon) k.openPopup(); }); $("main").scrollTo({ top: 0, behavior: "smooth" }); }
   else if (d.mera) { const m = meralar[+d.mera]; harita.closePopup(); sec(m.lat, m.lon, m.ad); bildir(m.ad + " seçildi"); }
@@ -308,15 +405,15 @@ document.addEventListener("click", e => {
   else if (d.kayit) { turSec = d.kayit; kip = "kayit"; ac("harita"); kayitAra(); }
   else if (d.tur) { bAra = d.tur; bAcik = d.tur; ac("balik"); }
 });
-document.addEventListener("input", e => { if (e.target.id === "balikAra") { bAra = e.target.value; const p = e.target.selectionStart; cizBalik(); const n = $("#balikAra"); n.focus(); n.setSelectionRange(p, p); } if (e.target.id === "dBoy") boyBak(); });
-document.addEventListener("change", e => { const t = e.target; if (t.dataset.canta) { const c = oku("canta", {}); c[t.dataset.canta] = t.checked; yaz("canta", c); t.closest("details").querySelector("summary").textContent = `Çanta kontrolü (${CANTA.filter(k => c[k]).length} / ${CANTA.length})`; } if (t.id === "dTur") boyBak(); if (t.id === "turSec") { turSec = t.value; cizHaritaAlt(); if (kip === "kayit" && turSec) kayitAra(); } });
+document.addEventListener("input", e => { if (e.target.id === "balikAra") { bAra = e.target.value; const p = e.target.selectionStart; cizBalik(); const n = $("#balikAra"); n.focus(); n.setSelectionRange(p, p); } if (e.target.id === "dBoy") boyBak(); if (e.target.id === "kBoy") { kBoy = e.target.value; kararYaz(); } if (e.target.id === "cSaat") cGunYaz(); });
+document.addEventListener("change", e => { const t = e.target; if (t.dataset.canta) { const c = oku("canta", {}); c[t.dataset.canta] = t.checked; yaz("canta", c); t.closest("details").querySelector("summary").textContent = `Çanta kontrolü (${CANTA.filter(k => c[k]).length} / ${CANTA.length})`; } if (t.id === "dTur") boyBak(); if (t.id === "kTur") { kTur = t.value; kararYaz(); } if (t.id === "cSms" && t.checked && !N.smsVar()) { t.checked = false; N.smsIzin(); } if (t.id === "turSec") { turSec = t.value; cizHaritaAlt(); if (kip === "kayit" && turSec) kayitAra(); } });
 $("#yardim").onclick = () => turGoster(Math.max(0, TUR.findIndex(t => t[0] === sekme)));
 addEventListener("resize", () => { if (turNo >= 0) turGoster(turNo); });
 $("#yer").onclick = () => ac("harita"); $("#yenile").onclick = () => yukle(true); $("#araGit").onclick = yerAra; $("#araMetin").onkeydown = e => { if (e.key === "Enter") yerAra(); };
 $("#paylas").onclick = () => { const m = havaMetni(); m ? paylas(m) : bildir("Önce hava yüklensin"); };
 $("#derinlik").onclick = () => { derinAcik = !derinAcik; derinlikKat(); };
 $("#konumum").onclick = () => { if (!navigator.geolocation) return bildir("Konum bu telefonda yok"); bildir("Konum aranıyor"); navigator.geolocation.getCurrentPosition(p => { harita.setView([p.coords.latitude, p.coords.longitude], 12); sec(p.coords.latitude, p.coords.longitude); }, () => bildir("Konum alınamadı. İzni ve GPS'i kontrol et."), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && sekme === "hava") yukle(false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (sekme === "hava") yukle(false); if (sekme === "cikis" && oku("cikis", null)) cizCikis(); });
 if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad);
 ac("hava");
 if (N && N.guncelBak) N.guncelBak(false);
