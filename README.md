@@ -12,7 +12,7 @@ Android: APK'da ana ekran widget'ı ve kendiliğinden güncelleme var. İndirinc
 
 Yerlerin ve av defterin yalnızca kendi telefonunda durur.
 
-> Hava, dalga ve derinlik bilgisi tahminidir, seyir için kullanılmaz. Denize çıkmadan resmî uyarılara bak. Yasal boy ve yasaklar 6/2 Amatör Avcılık Tebliği'ne (2024/21) göredir.
+> Hava, dalga ve derinlik bilgisi tahminidir, seyir için kullanılmaz. Denize çıkmadan resmî uyarılara bak. Yasal boy ve yasaklar 6/2 Amatör Avcılık Tebliği'ne (2024/21, 16 Eylül 2026 değişikliğiyle) göredir.
 
 Veri: Open-Meteo (CC BY 4.0), OpenStreetMap katkıcıları (ODbL), OBIS, EMODnet Bathymetry. Harita kitaplığı: Leaflet (BSD-2).
 

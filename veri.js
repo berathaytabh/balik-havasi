@@ -7,7 +7,7 @@ const TURLER = [
   { ad: "Levrek", latin: "Dicentrarchus labrax", deniz: "KMEA", ay: [3,4,5,9,10,11,12], yem: ["Canlı karides (teke)", "Sülünes", "Canlı kefal yavrusu", "Mamun"], yapay: "Maket balık (rapala), silikon, jig", takim: "Spin takımı ya da şamandıralı canlı yem", yer: "Köpüklü kayalık kıyı, dere ve lagün ağzı, liman içi", boy: 25, sinir: "kg", sekil: "uzun", not: "Şafakta, alacakaranlıkta ve dalgalı bulanık suda daha rahat sokulur." },
   { ad: "Lüfer / Çinekop", latin: "Pomatomus saltatrix", deniz: "KMEA", ay: [9,10,11,12], yem: ["Zargana", "Canlı istavrit", "Hamsi", "Sardalya"], yapay: "Kaşık, maket balık, popper", takim: "Çelik telli mantarlı takım, zoka, kaşık", yer: "Akıntılı boğazlar, burunlar, yem balığı sürülerinin altı", boy: 18, sinir: "kg", sekil: "uzun", not: "Dişleri misinayı keser; çelik tel ya da kalın köstek kullan." },
   { ad: "Palamut / Torik", latin: "Sarda sarda", deniz: "KMEA", ay: [8,9,10,11,12], yem: ["Hamsi", "İstavrit"], yapay: "Çapari, kaşık, jig", takim: "Palamut çaparisi, sırtı", yer: "Açıkta yüzeye yakın sürüler; martıların toplandığı yer", boy: 25, sinir: "kg", yasak: [[4,1],[8,14]], sekil: "torpil", not: "Kırçıl ve kırmızı tüylü çapari yaygın seçim." },
-  { ad: "İstavrit", latin: "Trachurus mediterraneus", deniz: "KMEA", ay: [1,2,3,4,5,6,7,8,9,10,11,12], yem: ["Tavuk göğsü", "Karides parçası", "Boru kurdu", "Kalamar şeridi"], yapay: "İnce çapari, küçük silikon (LRF)", takim: "Hafif çapari ya da LRF", yer: "Liman, iskele, mendirek; gece ışık altı", boy: 13, sinir: "kg", sekil: "uzun", not: "Lüfer, akya ve sinarit için en iyi canlı yemlerden." },
+  { ad: "İstavrit", latin: "Trachurus mediterraneus", deniz: "KMEA", ay: [1,2,3,4,5,6,7,8,9,10,11,12], yem: ["Tavuk göğsü", "Karides parçası", "Boru kurdu", "Kalamar şeridi"], yapay: "İnce çapari, küçük silikon (LRF)", takim: "Hafif çapari ya da LRF", yer: "Liman, iskele, mendirek; gece ışık altı", boy: 12, sinir: "kg", sekil: "uzun", not: "Lüfer, akya ve sinarit için en iyi canlı yemlerden." },
   { ad: "Mırmır", latin: "Lithognathus mormyrus", deniz: "MEA", ay: [5,6,7,8,9,10,11], yem: ["Boru kurdu", "Mamun", "Sülünes", "Karides"], yapay: "Yok", takim: "Surf: ince uzun köstek, gezer kurşun", yer: "Kumsal ve kumlu dip", boy: null, sinir: "kg", sekil: "yuksek", not: "Gece kumsalda kıyıya çok yaklaşır." },
   { ad: "Karagöz", latin: "Diplodus vulgaris", deniz: "KMEA", ay: [1,2,3,4,10,11,12], yem: ["Mamun", "Boru kurdu", "Karides", "Midye", "Ekmek/hamur"], yapay: "Yok", takim: "Şamandıralı ya da dip takımı", yer: "Kayalık, mendirek, eriştelik", boy: 18, sinir: "kg", sekil: "yuksek", not: "Dalga köpüğünün kayaya vurduğu yerde dolaşır." },
   { ad: "Sargos", latin: "Diplodus sargus", deniz: "KMEA", ay: [1,2,3,4,10,11,12], yem: ["Yengeç", "Mamun", "Midye", "Karides", "Deniz kestanesi"], yapay: "Yok", takim: "Şamandıralı takım, sağlam köstek", yer: "Köpüklü kayalık kıyı", boy: 21, sinir: "kg", sekil: "yuksek", not: "Dalgalı havanın balığı; kaygan kayada tek başına avlanma." },
@@ -92,6 +92,9 @@ const TAKIMLAR = [
 
 const KURALLAR = [
   "Kıyıdan amatör olta avı için belge gerekmez; avlanan balık satılamaz.",
+  "Zıpkınla (sualtı tüfeği) avlanan, 1 Ocak 2026'dan beri Amatör Balıkçı Belgesi taşımak zorunda. Belgeyi il ya da ilçe tarım müdürlüğü verir.",
+  "Amatör balıkçı teknesine 1 Eylül 2027'den itibaren ruhsat zorunlu.",
+  "Mavi yüzgeçli orkinos için ayrıca izin gerekir. İstanbul ve Çanakkale boğazlarında gemi trafik şeritlerinde avlanılmaz.",
   "Kilo ile sınırlı türlerin toplamı en çok 5 kg. En büyük balık hariç kalanı 4 kg'ı geçmiyorsa o büyük balık sayılmaz.",
   "Adetle sınırlı türlerin toplamı en çok 3 adet.",
   "En çok 4 olta takımı, her birinde en çok 6 iğne. Ayrıca 15 iğneye kadar 1 çapari.",
