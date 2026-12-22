@@ -1,6 +1,6 @@
 {
- "kod": 9,
- "ad": "2.0",
- "sha256": "142f7cce85030a73d819656cd2750dd6a4cd07964f50ba40efa6ea178c4e6ff9",
- "not": "Kuytu kıyılar, Balığa çıkıyorum takibi, Alabilir miyim, haftanın günleri ve öğrenen defter eklendi."
+ "kod": 10,
+ "ad": "2.1",
+ "sha256": "c90c8bcec52cea585d0cf1a577f143da723a34f4bc3125abd4d45c049242991b",
+ "not": "Haritada dokunduğun yerin derinliği artık iğnenin üstünde yazıyor."
 }

@@ -18,3 +18,6 @@ Sürüm 2.0, 22 Aralık 2026
 APK SHA-256:          142f7cce85030a73d819656cd2750dd6a4cd07964f50ba40efa6ea178c4e6ff9
 Kaynak arşivi SHA-256: 900f73d3f8774a176aff1ad4f899f021afee92211594199ab86c2f1eed5e1ee4
 (BalikHavasi_kaynak_2.0.zip)
+
+Sürüm 2.1, 22 Aralık 2026
+APK SHA-256:          c90c8bcec52cea585d0cf1a577f143da723a34f4bc3125abd4d45c049242991b

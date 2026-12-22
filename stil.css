@@ -74,3 +74,4 @@ a{color:var(--vurgu)}
 .hafta .iyi i{background:var(--iyi)}.hafta .orta i{background:var(--seftali);border:2px solid var(--vurgu)}.hafta .kotu i{border-radius:2px;background:var(--kotu)}.hafta .iyi,.hafta .orta{color:inherit}
 .acil{display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--kotu);color:#fff;min-height:56px;font-size:18px}
 @media (prefers-color-scheme:dark){.acil{color:#0B2C40}}
+.derinEt{padding:5px 11px;border:0;border-radius:14px;background:#0B2C40;color:#fff;font-size:15px;box-shadow:0 1px 5px #0006}.derinEt b{font-size:17px}.derinEt::before{border-top-color:#0B2C40!important}
