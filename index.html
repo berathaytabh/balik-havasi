@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Balık Havası</title>
+<meta name="description" content="Balıkçılar için basınç, rüzgâr, dalga, meralar, balık türleri ve yemler">
+<meta name="theme-color" content="#0E4A6B">
+<meta property="og:title" content="Balık Havası">
+<meta property="og:description" content="Basınç, rüzgâr, dalga, meralar, balık türleri ve yemler">
+<meta property="og:image" content="https://berathaytabh.github.io/balik-havasi/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Balık Havası">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <button id="yer" class="yer" aria-label="Avlanma yerini değiştir"><span id="yerAd">İzmir</span><small id="yerAlt"></small></button>
+  <button id="paylas" class="ikon" aria-label="Hava özetini paylaş"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v6h14v-6"/></svg></button>
+  <button id="yenile" class="ikon" aria-label="Yenile"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5l2 2m0-5v5h-5"/></svg></button>
+</header>
+<div id="guncel" hidden><span id="guncelYazi"></span><button class="dugme" data-is="guncelle">Güncelle</button></div>
+<main>
+  <section id="s-hava"></section>
+  <section id="s-harita" hidden>
+    <div class="ara"><input id="araMetin" type="search" placeholder="Yer ara: Çeşme, Dikili…" aria-label="Yer ara" enterkeyhint="search"><button id="araGit" class="dugme">Ara</button></div>
+    <div id="araSonuc"></div>
+    <label>Balık seç<select id="turSec"></select></label>
+    <div class="cipler" id="haritaCip"></div>
+    <div class="haritaKap"><div id="harita"></div><button id="derinlik" class="konum sol" aria-pressed="false">Derinlik</button><button id="konumum" class="konum">Konumum</button></div>
+    <div id="haritaAlt"></div>
+  </section>
+  <section id="s-balik" hidden></section>
+  <section id="s-rehber" hidden></section>
+  <section id="s-defter" hidden></section>
+</main>
+<nav>
+  <button data-s="hava" class="acik"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/></svg>Hava</button>
+  <button data-s="harita"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Harita</button>
+  <button data-s="balik"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 7-6 10-6 3 0 5 3 6 6-1 3-3 6-6 6-3 0-7-1-10-6zM19 12l3-4v8zM8 11h.1"/></svg>Balıklar</button>
+  <button data-s="rehber"><svg viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zm0 0v14"/></svg>Rehber</button>
+  <button data-s="defter"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Defter</button>
+</nav>
+<div id="bildirim" role="status"></div>
+<script src="leaflet.js"></script>
+<script src="kara.js"></script>
+<script src="veri.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
