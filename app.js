@@ -1,4 +1,5 @@
 "use strict";
+// Balık Havası © 2026 Berat Hayta. Tüm hakları saklıdır. Bkz. LICENSE.txt
 const $ = s => document.querySelector(s), N = window.Yerel || null;   // Yerel: Android köprüsü
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const oku = (k, y) => { try { return JSON.parse(localStorage.getItem(k)) ?? y; } catch (e) { return y; } };
@@ -237,7 +238,7 @@ function cizRehber() {
   <details><summary>Kurallar ve sınırlar</summary><div>${KURALLAR.map(k => `<div class="madde">${esc(k)}</div>`).join("")}<p class="soluk" style="margin-top:8px">6/2 Amatör Avcılık Tebliği, no 2024/21, 1 Eylül 2024 – 31 Ağustos 2028. İl müdürlükleri ek yasak koyabilir.</p></div></details>
   <details><summary>Yasal boy listesi</summary><div class="kay"><table><thead><tr><th>Tür</th><th>En az</th><th>Sınır</th><th>Yasak dönem</th></tr></thead><tbody>${TURLER.filter(t => t.boy).map(t => `<tr><td>${esc(t.ad)}</td><td>${t.boy} cm</td><td>${t.sinir === "kg" ? "5 kg" : esc(t.sinir)}</td><td>${t.yasak ? t.yasak.map(k => k[1] + " " + AYLAR[k[0] - 1]).join("–") : "–"}</td></tr>`).join("")}</tbody></table></div></details>
   <details><summary>İlk yardım</summary><div>${m(ILKYARDIM)}<p style="margin-top:12px"><a class="dugme" style="display:inline-flex;align-items:center;text-decoration:none" href="tel:112">112'yi ara</a></p><p class="soluk">Genel bilgidir, doktor yerine geçmez.</p></div></details>
-  <details><summary>Uygulama ve kaynaklar</summary><div><p>Hava ve deniz: Open-Meteo. Harita, yer adı ve kıyı bilgisi: OpenStreetMap. Derinlik: EMODnet. Tür kayıtları: OBIS. Göç bilgisi: TrJFAS, FAO, Frontiers in Marine Science, ICES, MDPI ve DergiPark yayınları. Yemler ve aylar: yaygın amatör bilgisi.</p><p>Yerlerin, defterin ve çantan yalnızca bu telefonda durur. Uygulamayı silersen onlar da silinir; Defter'den yedek al.</p>${N && N.surum ? `<p>Sürüm ${esc(N.surum())}. Yeni sürüm günde bir kez kendiliğinden aranır.</p><button class="dugme ikinci" data-is="guncelBak">Güncelleme ara</button>` : `<p><b>iPhone:</b> Safari'de Paylaş düğmesi, sonra Ana Ekrana Ekle. <b>Android:</b> <a href="https://berathaytabh.github.io/balik-havasi/BalikHavasi.apk">APK'yı indir</a>; ana ekran widget'ı yalnızca APK'da var.</p>`}</div></details>`;
+  <details><summary>Uygulama ve kaynaklar</summary><div><p>Hava ve deniz: Open-Meteo. Harita, yer adı ve kıyı bilgisi: OpenStreetMap. Derinlik: EMODnet. Tür kayıtları: OBIS. Göç bilgisi: TrJFAS, FAO, Frontiers in Marine Science, ICES, MDPI ve DergiPark yayınları. Yemler ve aylar: yaygın amatör bilgisi.</p><p>Yerlerin, defterin ve çantan yalnızca bu telefonda durur. Uygulamayı silersen onlar da silinir; Defter'den yedek al.</p>${N && N.surum ? `<p>Sürüm ${esc(N.surum())}. Yeni sürüm günde bir kez kendiliğinden aranır.</p><button class="dugme ikinci" data-is="guncelBak">Güncelleme ara</button>` : `<p><b>iPhone:</b> Safari'de Paylaş düğmesi, sonra Ana Ekrana Ekle. <b>Android:</b> <a href="https://berathaytabh.github.io/balik-havasi/BalikHavasi.apk">APK'yı indir</a>; ana ekran widget'ı yalnızca APK'da var.</p>`}<p class="soluk" style="margin-top:12px">Balık Havası © 2026 Berat Hayta. Tüm hakları saklıdır.</p></div></details>`;
 }
 
 // ---- av defteri
@@ -319,5 +320,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && se
 if (N) N.yerKaydet(yer.lat, yer.lon, yer.ad);
 ac("hava");
 if (N && N.guncelBak) N.guncelBak(false);
+$("#apk").hidden = !!N || !/Android/i.test(navigator.userAgent) || oku("apkKapali", false);
+$("#apkKapat").onclick = () => { yaz("apkKapali", true); $("#apk").hidden = true; };
+$("#apkIndir").onclick = () => bildir("İnince dosyaya dokun, sorulursa kuruluma izin ver");
 if (!oku("turTamam", 0)) { let d = 0; const z = setInterval(() => { if ($("#oneri") || ++d > 20) { clearInterval(z); if (turNo < 0 && sekme === "hava") turGoster(0); } }, 400); }
 if (!N && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

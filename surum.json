@@ -1,6 +1,6 @@
 {
- "kod": 6,
- "ad": "1.5",
- "sha256": "4edd9f9cd19bb8d24919717ccd45c1ead4f3894ebc9fb8c4e2c3346401d1075b",
- "not": "Aliağa meraları öne alındı, \"Bugün ne yapayım?\" önerisi ve öğretici tur eklendi."
+ "kod": 7,
+ "ad": "1.6",
+ "sha256": "0be54bc153e4d7658190f358949a3ca8b91b9d1fbb8a5fc0aabca03644c9adc6",
+ "not": "Linkten APK indirme düğmesi ve sahiplik bilgisi eklendi."
 }

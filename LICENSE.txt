@@ -1,0 +1,14 @@
+Balık Havası
+© 2026 Berat Hayta. Tüm hakları saklıdır.
+
+Uygulamayı ücretsiz kullanabilir, resmî bağlantısını paylaşabilirsin:
+https://berathaytabh.github.io/balik-havasi/
+
+Yazılı izin olmadan uygulamanın kodu, tasarımı, simgesi, metinleri ve tür/mera
+derlemesi kopyalanamaz, değiştirilemez, başka adla yayımlanamaz ve satılamaz.
+
+Bu haklar aşağıdaki üçüncü taraf parçalarını kapsamaz, onlar kendi lisanslarına tabidir:
+- Leaflet: BSD 2-Clause, © Volodymyr Agafonkin, CloudMade
+- Harita, kıyı noktaları ve yer adları: © OpenStreetMap katkıcıları, ODbL
+- Hava ve deniz verisi: Open-Meteo, CC BY 4.0
+- Tür kayıtları: OBIS. Derinlik: EMODnet Bathymetry

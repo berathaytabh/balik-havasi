@@ -1,3 +1,4 @@
+/* Balık Havası © 2026 Berat Hayta. Tüm hakları saklıdır. */
 :root{--zemin:#EEF4F7;--yuz:#FFFFFF;--murekkep:#0B2C40;--soluk:#4D6675;--cizgi:#D3E0E7;--deniz:#0E4A6B;--denizUst:#FFFFFF;--denizSoluk:#C9DEEA;--vurgu:#B4481C;--seftali:#FFC79A;--iyi:#1F7A4D;--kotu:#B3261E;--hafif:#E1ECF1}
 @media (prefers-color-scheme:dark){:root{--zemin:#081F2E;--yuz:#0F2F43;--murekkep:#EEF6FA;--soluk:#A9C2CF;--cizgi:#23465B;--deniz:#0C2F45;--vurgu:#FFB27A;--iyi:#7BD3A4;--kotu:#FF9C92;--hafif:#17394E}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -62,8 +63,10 @@ a{color:var(--vurgu)}
 #bildirim{position:fixed;left:16px;right:16px;bottom:84px;z-index:2000;padding:12px 16px;border-radius:12px;background:#0B2C40;color:#fff;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}#bildirim.var{opacity:1}
 .konum.sol{right:auto;left:12px}.konum.acik{background:#0E4A6B;color:#fff}
 .renkAcik{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0;font-size:14px;color:var(--soluk)}.renkAcik span{display:flex;align-items:center;gap:6px}.renkAcik i{width:12px;height:12px;border-radius:50%}
-#guncel{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--yuz);border-bottom:1px solid var(--cizgi)}#guncel[hidden]{display:none}#guncel span{flex:1;font-size:15px}
+#guncel,.serit{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--yuz);border-bottom:1px solid var(--cizgi)}#guncel[hidden],.serit[hidden]{display:none}#guncel span,.serit span{flex:1;font-size:15px}
 .oneriSatir{display:flex;gap:12px;width:100%;align-items:center;min-height:60px;padding:10px 0;border-bottom:1px solid var(--cizgi)}.oneriSatir>span{flex:none;width:84px;color:var(--soluk);font-size:15px}.oneriSatir div{flex:1;min-width:0}.oneriSatir b{display:block;font-size:17px;line-height:1.3}.oneriSatir small{display:block;color:var(--soluk);font-size:14px}.oneriSatir::after{content:"";flex:none;width:9px;height:9px;border:solid var(--soluk);border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
 #tur{position:fixed;inset:0;z-index:3000}#tur[hidden]{display:none}#turDelik{position:fixed;border-radius:14px;outline:3px solid #FFC79A;box-shadow:0 0 0 9999px #04141ECC}
 #turKart{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;padding:16px;border-radius:16px;background:var(--yuz)}.turUst{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.turUst b{font-size:20px;line-height:1.25}.turUst span{color:var(--soluk);font-size:14px;flex:none}#turYazi{font-size:17px;margin:8px 0 14px}
 .turDugme{display:flex;gap:8px;align-items:center}.turAtla{min-height:48px;padding:0 12px 0 0;color:var(--soluk);margin-right:auto}#turGeri[hidden]{display:none}
+
+.serit .dugme{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}.serit .ikon{color:inherit;margin-right:-8px}

@@ -1,3 +1,4 @@
+// Balık Havası © 2026 Berat Hayta. Tüm hakları saklıdır. Bkz. LICENSE.txt
 // Tür, yem, rota ve kural bilgileri. Yeni tür eklemek için TURLER listesine bir satır eklemek yeterli.
 // deniz: K Karadeniz, M Marmara, E Ege, A Akdeniz. ay: iyi av ayları (1-12). boy: asgari cm (null: tebliğde ayrı satırı yok)
 // yasak: [başlangıç [ay,gün], bitiş [ay,gün]]. sekil: çizim. tehlike: varsa uyarı.

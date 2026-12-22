@@ -1,0 +1,12 @@
+BALIK HAVASI, YAYIN KAYDI
+Hak sahibi: Berat Hayta (github.com/berathaytabh)
+
+İlk yayın: 22 Aralık 2026. Geçmiş: https://github.com/berathaytabh/balik-havasi/commits/main
+Uygulama kimliği: com.kargak.balikhavasi
+APK imza sertifikası (SHA-256):
+F5A1F2F855C54F657EAC199D63AA650660D4EEF28953A730C0F1FCF4E257D6AC
+
+Sürüm 1.6, 22 Aralık 2026
+APK SHA-256:          0be54bc153e4d7658190f358949a3ca8b91b9d1fbb8a5fc0aabca03644c9adc6
+Kaynak arşivi SHA-256: 88f1ee1cddd221d6cc537d20950d761d7ce66992216345f175a3bd93b1ebfe46
+(BalikHavasi_kaynak_1.6.zip, hak sahibinde saklıdır, yayımlanmaz)
