@@ -6,7 +6,7 @@ Balıkçılar için hava, güvenlik ve av rehberi. Üyelik, reklam ve ücret yok
 - **Kuytu kıyılar:** rüzgâra ve dalgaya göre korunaklı yerler haritada yeşil
 - **Balığa çıkıyorum:** dönüş saatin ve yerin yakınına gider, dönmezsen telefon çalar (Android'de SMS de atabilir)
 - **Alabilir miyim?** Balığı ve boyunu gir, yasal mı öğren
-- 42 tür, yemleri, meralar, göç yolları ve sana göre öğrenen av defteri
+- 98 bilinen mera, 1.316 kıyı noktası, 42 tür, yemleri, göç yolları ve sana göre öğrenen av defteri
 
 ## [⬇ Android: APK'yı indir](https://berathaytabh.github.io/balik-havasi/BalikHavasi.apk)
 

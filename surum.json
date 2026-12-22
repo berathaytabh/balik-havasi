@@ -1,6 +1,6 @@
 {
- "kod": 11,
- "ad": "2.2",
- "sha256": "7d3b982463bd54d7a6ce8cef4aa115477bcea52ee734632223bd7b03c994b0ef",
- "not": "İlk açılışta konumuna en yakın noktalardan seçersin. Haritada Bana yakın düğmesi var."
+ "kod": 12,
+ "ad": "2.3",
+ "sha256": "a3bd500603f48dd1ee9aebe7c3ee95350582060306ef6990b26bf1f68f261643",
+ "not": "İstanbul'dan Hopa'ya, Çanakkale'den Yumurtalık'a 76 yeni mera eklendi."
 }
