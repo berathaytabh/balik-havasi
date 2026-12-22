@@ -1,6 +1,6 @@
 {
- "kod": 5,
- "ad": "1.4",
- "sha256": "c4ad1006988a78f7d57f7073a32ceafbada7b9d40ce560849e1fa2437c072bcd",
- "not": "Türkiye kıyısındaki meralar artık uygulamanın içinde, internetsiz de görünür."
+ "kod": 6,
+ "ad": "1.5",
+ "sha256": "4edd9f9cd19bb8d24919717ccd45c1ead4f3894ebc9fb8c4e2c3346401d1075b",
+ "not": "Aliağa meraları öne alındı, \"Bugün ne yapayım?\" önerisi ve öğretici tur eklendi."
 }

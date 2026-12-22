@@ -2,7 +2,7 @@
 // deniz: K Karadeniz, M Marmara, E Ege, A Akdeniz. ay: iyi av ayları (1-12). boy: asgari cm (null: tebliğde ayrı satırı yok)
 // yasak: [başlangıç [ay,gün], bitiş [ay,gün]]. sekil: çizim. tehlike: varsa uyarı.
 const TURLER = [
-  { ad: "Çipura", latin: "Sparus aurata", deniz: "MEA", ay: [4,5,6,7,8,9,10,11], yem: ["Sülünes", "Boru kurdu", "Midye", "Karides", "Yengeç", "Mamun"], yapay: "Genelde doğal yem", takim: "Gezer kurşunlu dip takımı, uzun köstek", yer: "Kumlu ve midyeli dip, lagün ağzı, balık çiftliği çevresi", boy: 20, sinir: "kg", sekil: "yuksek", not: "Yemi önce ezer, hemen tasmalama; kamış yatınca vur." },
+  { ad: "Çipura", latin: "Sparus aurata", deniz: "MEA", ay: [4,5,6,7,8,9,10,11], yem: ["Sülünes", "Boru kurdu", "Midye", "Karides", "Yengeç", "Mamun"], yapay: "Genelde doğal yem", takim: "Gezer kurşunlu dip takımı, uzun köstek", yer: "Kumlu ve midyeli dip, lagün ağzı, balık çiftliği çevresi", boy: 20, sinir: "kg", sekil: "yuksek", not: "Yemi önce ezer, kamış yatınca vur. Lidaki çipuranın yavrusudur; 20 cm altını geri bırak." },
   { ad: "Levrek", latin: "Dicentrarchus labrax", deniz: "KMEA", ay: [3,4,5,9,10,11,12], yem: ["Canlı karides (teke)", "Sülünes", "Canlı kefal yavrusu", "Mamun"], yapay: "Maket balık (rapala), silikon, jig", takim: "Spin takımı ya da şamandıralı canlı yem", yer: "Köpüklü kayalık kıyı, dere ve lagün ağzı, liman içi", boy: 25, sinir: "kg", sekil: "uzun", not: "Şafakta, alacakaranlıkta ve dalgalı bulanık suda daha rahat sokulur." },
   { ad: "Lüfer / Çinekop", latin: "Pomatomus saltatrix", deniz: "KMEA", ay: [9,10,11,12], yem: ["Zargana", "Canlı istavrit", "Hamsi", "Sardalya"], yapay: "Kaşık, maket balık, popper", takim: "Çelik telli mantarlı takım, zoka, kaşık", yer: "Akıntılı boğazlar, burunlar, yem balığı sürülerinin altı", boy: 18, sinir: "kg", sekil: "uzun", not: "Dişleri misinayı keser; çelik tel ya da kalın köstek kullan." },
   { ad: "Palamut / Torik", latin: "Sarda sarda", deniz: "KMEA", ay: [8,9,10,11,12], yem: ["Hamsi", "İstavrit"], yapay: "Çapari, kaşık, jig", takim: "Palamut çaparisi, sırtı", yer: "Açıkta yüzeye yakın sürüler; martıların toplandığı yer", boy: 25, sinir: "kg", yasak: [[4,1],[8,14]], sekil: "torpil", not: "Kırçıl ve kırmızı tüylü çapari yaygın seçim." },
@@ -10,6 +10,7 @@ const TURLER = [
   { ad: "Mırmır", latin: "Lithognathus mormyrus", deniz: "MEA", ay: [5,6,7,8,9,10,11], yem: ["Boru kurdu", "Mamun", "Sülünes", "Karides"], yapay: "Yok", takim: "Surf: ince uzun köstek, gezer kurşun", yer: "Kumsal ve kumlu dip", boy: null, sinir: "kg", sekil: "yuksek", not: "Gece kumsalda kıyıya çok yaklaşır." },
   { ad: "Karagöz", latin: "Diplodus vulgaris", deniz: "KMEA", ay: [1,2,3,4,10,11,12], yem: ["Mamun", "Boru kurdu", "Karides", "Midye", "Ekmek/hamur"], yapay: "Yok", takim: "Şamandıralı ya da dip takımı", yer: "Kayalık, mendirek, eriştelik", boy: 18, sinir: "kg", sekil: "yuksek", not: "Dalga köpüğünün kayaya vurduğu yerde dolaşır." },
   { ad: "Sargos", latin: "Diplodus sargus", deniz: "KMEA", ay: [1,2,3,4,10,11,12], yem: ["Yengeç", "Mamun", "Midye", "Karides", "Deniz kestanesi"], yapay: "Yok", takim: "Şamandıralı takım, sağlam köstek", yer: "Köpüklü kayalık kıyı", boy: 21, sinir: "kg", sekil: "yuksek", not: "Dalgalı havanın balığı; kaygan kayada tek başına avlanma." },
+  { ad: "İsparoz", latin: "Diplodus annularis", deniz: "KMEA", ay: [3,4,5,6,7,8,9,10,11,12], yem: ["Boru kurdu", "Karides", "Midye", "Ekmek/hamur"], yapay: "Yok", takim: "İnce dip ya da şamandıralı takım, küçük iğne", yer: "Eriştelik, sahil, iskele", boy: null, sinir: "kg", sekil: "yuksek", not: "Aliağa sahilinde sık gelir; başlangıç için kolay bir tür." },
   { ad: "Has kefal", latin: "Mugil cephalus", deniz: "KMEA", ay: [4,5,6,7,8,9,10,11], yem: ["Ekmek", "Hamur", "Sardalyalı ekmek"], yapay: "Yok", takim: "Şamandıralı ince takım, küçük iğne", yer: "Liman içi, dere ağzı, lagün", boy: 30, sinir: "kg", sekil: "uzun", not: "Önce ekmekle yemleme yap, sürü alışınca at." },
   { ad: "Sarıkulak kefal", latin: "Chelon auratus", deniz: "KMEA", ay: [5,6,7,8,9,10,11], yem: ["Ekmek", "Hamur", "Boru kurdu"], yapay: "Yok", takim: "Şamandıralı ince takım", yer: "Kumlu sığlık, liman", boy: 30, sinir: "kg", sekil: "uzun", not: "Solungaç kapağındaki sarı lekeden tanınır." },
   { ad: "Kırma mercan", latin: "Pagellus erythrinus", deniz: "MEA", ay: [6,7,8,9,10,11], yem: ["Karides", "Boru kurdu", "Midye", "Kalamar", "Sardalya"], yapay: "Küçük jig, inchiku", takim: "Tekneden dip takımı", yer: "20-100 m çamurlu ve kumlu dip", boy: 15, sinir: "kg", sekil: "yuksek", not: "Bulunca aynı yerde kal, sürü halindedir." },
@@ -120,20 +121,46 @@ const MERATUR = {
   kumsal: ["Kumsal", "#B07A1E", ["Mırmır", "Çipura", "Minekop (kötek)", "Dil balığı", "Sarıkulak kefal", "Levrek", "Trakonya"], "Akşamdan sonra surf. Yüzenler varken atma."],
   ciftlik: ["Balık çiftliği", "#6C7A89", ["Çipura", "Levrek", "Kupes", "Melanur", "Sarıkuyruk (kuzu)"], "Çevresinde balık toplanır. Tesise yaklaşma yasağı olabilir, uzak dur."],
 };
-// İzmir'in bilinen meraları (yenibakishaber.com listesi). Konumlar yaklaşıktır.
+// Bilinen meralar: Aliağa çevresi izmirdesondakika.com ve rekreasyon.org, Çandarlı izgazete.net, diğer İzmir noktaları yenibakishaber.com ve izgazete.net. Konumlar yaklaşıktır.
 const KIRLI = "İç Körfez'de kirlilik ve toplu balık ölümleri görüldü; tuttuğunu yemeden önce il müdürlüğünün uyarılarına bak.";
+const SANAYI = "Rafineri, gemi söküm ve liman tesislerinin önünde avlanma, levhalara uy. Suda yağ, köpük ya da koku varsa tuttuğunu yeme.";
 const MERALAR = [
+  ["Aliağa Uğur Mumcu Sahili", 38.8046, 26.9668, ["Çipura", "Levrek", "Mırmır", "İsparoz", "Kupes", "Has kefal", "İstavrit", "Sargos"], "Kıyıdan rahat, yeni başlayan için uygun. " + SANAYI],
+  ["Aliağa Ağapark", 38.8432, 26.9695, ["Çipura", "Mırmır", "İstavrit", "Has kefal", "Levrek", "İsparoz"], SANAYI],
+  ["Güzelhisar Çayı ağzı", 38.8456, 26.9768, ["Levrek", "Has kefal", "Çipura", "Mırmır", "Sargos"], "Tatlı suyun karıştığı yer; levrek için şafağı dene."],
+  ["Myrina Limanı", 38.8483, 26.9826, ["Has kefal", "Sargos", "Çipura", "Mırmır"], "Antik kent alanı: kazma, taş oynatma, levhalara uy."],
+  ["Nemrut Körfezi", 38.7655, 26.929, ["Mırmır", "Karagöz", "Sargos", "Çipura", "İsparoz"], SANAYI],
+  ["Çaltılıdere burnu", 38.8716, 27.0255, ["Çipura", "Mırmır"], "Yanındaki liman inşaatına girme."],
+  ["Yenişakran sahili", 38.8872, 27.0615, ["Mırmır", "Çipura", "İsparoz", "İstavrit", "Kırma mercan", "Karagöz", "Kupes"], ""],
+  ["Yenişakran adaları", 38.8855, 27.0398, ["İstavrit", "Kırma mercan", "Kupes", "Karagöz", "Sargos", "Sarıağız (granyöz)"], "Tekneyle gidilir; önce rüzgâra bak."],
+  ["Çandarlı", 38.929, 26.936, ["Çipura", "Karagöz", "Levrek", "Sinarit", "Kalamar"], ""],
   ["Güzelbahçe sahili", 38.376, 26.885, ["İstavrit", "Karagöz", "Çipura", "Levrek"], KIRLI],
   ["Urla İskele", 38.366, 26.772, ["Çipura", "Mırmır", "Karagöz"], ""],
   ["Çeşmealtı", 38.389, 26.758, ["Çipura", "Levrek", "Sargos", "Karagöz", "İstavrit", "İzmarit", "Has kefal"], ""],
   ["Ildır", 38.385, 26.474, ["Çipura", "Levrek", "Sargos", "Karagöz", "İstavrit", "İzmarit", "Has kefal"], ""],
-  ["Eski Foça", 38.67, 26.748, ["Levrek", "Sargos", "Karagöz"], "Foça kıyısının bir bölümü koruma alanı; levhalara bak."],
-  ["Yeni Foça", 38.745, 26.838, ["Levrek", "Sargos", "Karagöz"], ""],
+  ["Eski Foça", 38.67, 26.748, ["Has kefal", "Çipura", "Karagöz", "Mırmır", "Levrek", "Sargos"], "Foça kıyısının bir bölümü koruma alanı; levhalara bak."],
+  ["Yeni Foça", 38.745, 26.838, ["Çipura", "Karagöz", "Mırmır", "Has kefal", "Levrek", "Sargos"], ""],
   ["Karaburun", 38.64, 26.518, ["Levrek", "Sargos", "Karagöz", "Çipura"], ""],
   ["Sığacık ve Teos", 38.19, 26.782, ["Çipura", "Levrek", "Mırmır", "Karagöz"], ""],
   ["Bostanlı mendireği", 38.451, 27.09, ["İstavrit", "Sardalya", "İzmarit", "Karagöz"], KIRLI],
   ["Konak ve Karataş", 38.408, 27.118, ["İstavrit", "İzmarit", "Has kefal", "Karagöz"], KIRLI],
-  ["Dikili sahili", 39.071, 26.885, ["Çipura", "Mırmır", "Levrek", "Karagöz"], ""],
+  ["Dikili sahili", 39.071, 26.885, ["Çipura", "Mırmır", "Levrek", "Karagöz", "Kolyoz", "Kırma mercan", "Sinarit", "Lüfer / Çinekop", "Kalamar"], ""],
   ["Gümüldür", 38.055, 27.01, ["Mırmır", "Çipura", "Levrek", "Has kefal"], ""],
   ["Özdere", 38.012, 27.13, ["Mırmır", "Çipura", "Levrek", "Has kefal"], ""],
+];
+
+// Haritadaki tek dokunuşluk yerler. İlki uygulamanın açılış yeridir.
+const HIZLI = [["Aliağa", 38.8085, 26.962], ["Yenişakran", 38.886, 27.057], ["Çandarlı", 38.929, 26.936], ["Yeni Foça", 38.747, 26.838], ["Nemrut Körfezi", 38.7655, 26.929], ["Dikili", 39.071, 26.88], ["Eski Foça", 38.67, 26.745]];
+
+// Öğretici tur: [sekme, gösterilecek öğe, başlık, anlatım]
+const TUR = [
+  ["hava", ".kahraman", "Burası hava durumu", "Büyük sayı basınçtır. Altındaki çizgi, basıncın yarına kadar nasıl değişeceğini gösterir."],
+  ["hava", ".uyari", "Önce buraya bak", "Yeşil: belirgin bir engel yok. Turuncu: dikkatli ol. Kırmızı: küçük tekneyle çıkma."],
+  ["hava", "#oneri", "Bugün ne yapayım?", "Uygulama saati, balığı, yemi ve yakındaki merayı senin için seçer. Satıra dokununca ayrıntısı açılır."],
+  ["harita", "#hizli", "Yerini seç", "Aliağa ve çevresi tek dokunuşta. Başka yer için haritada istediğin kıyıya dokun."],
+  ["harita", "#turKutu", "Balığını seç", "Listeden bir balık seç; harita yalnızca o balığın aranacağı yerleri gösterir."],
+  ["harita", "#haritaCip", "Haritada ne görünsün", "Meralar, göç yolları, bilimsel kayıtlar ya da kendi kaydettiğin yerler."],
+  ["balik", "#turListe .tur", "Yemini öğren", "Balığın üstüne dokun. Yemi, takımı, nerede durduğu ve yasal boyu açılır."],
+  ["defter", "#s-defter .dugme", "Tuttuğunu yaz", "Balığı, yemi ve boyu gir. Zamanla hangi yemin ve yerin daha iyi olduğunu görürsün."],
+  ["hava", "#yardim", "Takılırsan", "Bu soru işaretine bas, anlatım yeniden başlar. Rastgele!"],
 ];

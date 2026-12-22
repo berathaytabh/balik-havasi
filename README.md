@@ -1,6 +1,6 @@
 # Balık Havası
 
-Balıkçılar için hava ve av rehberi: basınç, yağış, rüzgâr, dalga, su sıcaklığı, ay, meralar, göç yolları, 41 balık türü, yemleri, yasal boyları ve av defteri.
+Balıkçılar için hava ve av rehberi: basınç, yağış, rüzgâr, dalga, su sıcaklığı, ay, meralar, göç yolları, 42 balık türü, yemleri, yasal boyları ve av defteri.
 
 **Aç:** https://berathaytabh.github.io/balik-havasi/
 
